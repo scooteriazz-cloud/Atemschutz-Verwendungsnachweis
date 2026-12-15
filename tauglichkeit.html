@@ -197,6 +197,7 @@
     input[type="text"],
     input[type="number"],
     input[type="tel"],
+    input[type="password"],
     textarea,
     select {
       border: 1px solid #b8c2d1;
@@ -384,6 +385,33 @@
     }
 
     .toast.show { display: block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
   </style>
 </head>
 <body>
@@ -391,18 +419,18 @@
     <div class="header-inner">
       <div>
         <h1>Übungsplanung &amp; Tauglichkeit</h1>
-        <div class="sub" id="todayLabel">Heute: – · <span id="sheetSyncStatus">Lokal aktiv</span></div>
+        <div class="sub"><span id="todayLabel">Heute: –</span> · <span id="sheetSyncStatus">Bereit</span></div>
       </div>
 
       <div class="header-right">
         <span id="lockBadge" class="lock-badge">🔒 Privatbereich gesperrt</span>
-        <button type="button" class="btn-sm" id="lockToggleBtn" onclick="toggleAdminLock()">Privatbereich / PIN</button>
+        <button type="button" class="btn-sm" id="lockToggleBtn">Privatbereich / PIN</button>
 
         <nav class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="planung" onclick="switchTab('planung')">Übungsplan &amp; Fällige</button>
-          <button class="tab-btn admin-only-tab" data-tab="tauglichkeit" onclick="switchTab('tauglichkeit')">Tauglichkeitsliste (Blatt 1)</button>
-          <button class="tab-btn admin-only-tab" data-tab="stammdaten" onclick="switchTab('stammdaten')">Kundenstamm</button>
-          <button class="tab-btn admin-only-tab" data-tab="daten" onclick="switchTab('daten')">Sheet, Nachweis &amp; Backup</button>
+          <button type="button" class="tab-btn active" data-tab="planung">Übungsplan &amp; Fällige</button>
+          <button type="button" class="tab-btn admin-only-tab" data-tab="tauglichkeit">Tauglichkeitsliste (Blatt 1)</button>
+          <button type="button" class="tab-btn admin-only-tab" data-tab="stammdaten">Kundenstamm</button>
+          <button type="button" class="tab-btn admin-only-tab" data-tab="daten">Sheet, Nachweis &amp; Backup</button>
         </nav>
       </div>
     </div>
@@ -417,9 +445,9 @@
         </p>
 
         <div class="toolbar">
-          <button type="button" class="btn-success" onclick="startUebung()">Übung starten</button>
-          <button type="button" class="btn-danger" onclick="storniereUebung()">Übung stornieren</button>
-          <button type="button" class="btn-sm" onclick="loadFromGoogleSheet(true)">↻ Aus Google Sheet laden</button>
+          <button type="button" class="btn-success" id="btnStartUebung">Übung starten</button>
+          <button type="button" class="btn-danger" id="btnStornoUebung">Übung stornieren</button>
+          <button type="button" class="btn-sm" id="btnReloadSheet1">↻ Aus Google Sheet laden</button>
           <label class="btn-like" style="font-weight: 500; cursor: pointer;">
             <input type="checkbox" id="resetAttendanceAfterStart" class="check-big" />
             Anwesenheit nach „Übung starten“ zurücksetzen
@@ -507,7 +535,7 @@
         <p class="hint">
           Gepflegt werden Stammdaten, G26.3-Intervall (in Jahren) und Datumswerte. Tauglichkeit, Nächster Termin und Begründung werden live berechnet und mit dem Google Sheet synchronisiert.
         </p>
-        <form id="personForm" onsubmit="handlePersonSubmit(event)">
+        <form id="personForm">
           <input type="hidden" id="editId" />
           <div class="form-grid">
             <div class="field">
@@ -541,7 +569,7 @@
           </div>
           <div class="toolbar" style="margin-bottom: 0;">
             <button type="submit" class="btn-primary" id="savePersonBtn">Person speichern</button>
-            <button type="button" onclick="resetPersonForm()">Formular leeren</button>
+            <button type="button" id="btnResetForm">Formular leeren</button>
           </div>
         </form>
       </div>
@@ -599,12 +627,12 @@
           <div>
             <div class="field" style="margin-bottom: 10px;">
               <label for="stammSearch">Geräteträger suchen</label>
-              <input type="text" id="stammSearch" placeholder="Name filtern..." oninput="renderStammdatenList()" />
+              <input type="text" id="stammSearch" placeholder="Name filtern..." />
             </div>
             <div id="stammMemberList" class="member-list"></div>
           </div>
 
-          <form id="stammDetailForm" onsubmit="saveStammdatenDetail(event)">
+          <form id="stammDetailForm">
             <h3 id="stammSelectedTitle" style="margin-top: 0;">Geräteträger auswählen</h3>
             <input type="hidden" id="stammPersonId" />
 
@@ -634,7 +662,7 @@
 
             <div class="toolbar" style="margin-bottom: 0;">
               <button type="submit" class="btn-success">Stammdaten speichern</button>
-              <button type="button" class="btn-danger" onclick="deleteSelectedFromStamm()">Geräteträger entfernen</button>
+              <button type="button" class="btn-danger" id="btnDeleteStamm">Geräteträger entfernen</button>
             </div>
           </form>
         </div>
@@ -648,38 +676,55 @@
           Nachweisblatt ohne private Zusatzfelder aus dem Kundenstamm ausgeben oder Daten mit dem Google Sheet abgleichen.
         </p>
         <div class="toolbar">
-          <button type="button" class="btn-primary" onclick="exportNachweisblatt()">Nachweisblatt Atemschutz (Druck / PDF)</button>
-          <button type="button" onclick="exportNachweisCSV()">Tauglichkeitsnachweis (CSV)</button>
-          <button type="button" class="btn-success" onclick="syncToGoogleSheet(true)">Jetzt ins Google Sheet speichern</button>
-          <button type="button" onclick="loadFromGoogleSheet(true)">Aus Google Sheet neu laden</button>
+          <button type="button" class="btn-primary" id="btnExportNachweisPdf">Nachweisblatt Atemschutz (Druck / PDF)</button>
+          <button type="button" class="btn-primary" id="btnExportNachweisCsv">Tauglichkeitsnachweis (CSV)</button>
+          <button type="button" class="btn-success" id="btnSyncNow">Jetzt ins Google Sheet speichern</button>
+          <button type="button" id="btnReloadSheet2">Aus Google Sheet neu laden</button>
         </div>
       </div>
 
       <div class="card">
         <h2>CSV-Import &amp; -Export (Trennzeichen „;“, TT.MM.JJJJ, UTF-8)</h2>
         <div class="toolbar">
-          <button type="button" class="btn-primary" onclick="exportCSV()">CSV exportieren</button>
+          <button type="button" class="btn-primary" id="btnExportCsv">CSV exportieren</button>
           <label class="btn-like">
             CSV importieren
-            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)" />
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" />
           </label>
-          <button type="button" onclick="loadSampleData()">5 Beispielpersonen laden</button>
+          <button type="button" id="btnLoadSamples">5 Beispielpersonen laden</button>
         </div>
       </div>
 
       <div class="card">
         <h2>JSON-Komplettsicherung &amp; Storno-Stand</h2>
         <div class="toolbar">
-          <button type="button" class="btn-primary" onclick="downloadFullJSON()">JSON-Komplettsicherung herunterladen</button>
+          <button type="button" class="btn-primary" id="btnDownloadJson">JSON-Komplettsicherung herunterladen</button>
           <label class="btn-like">
             JSON-Sicherung wiederherstellen
-            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)" />
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
           </label>
         </div>
         <div id="backupInfo" class="sub">Storno-Backup: Noch keine Sicherung vorhanden.</div>
       </div>
     </section>
   </main>
+
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-box">
+      <h3 id="pinModalTitle">Privatbereich entsperren</h3>
+      <p class="hint" style="margin-bottom: 10px;">Bitte PIN eingeben, um Tauglichkeitsliste, Kundenstamm und Exporte freizuschalten.</p>
+      <form id="pinForm">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="pinInput">PIN</label>
+          <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+        </div>
+        <div class="toolbar" style="margin-bottom: 0; justify-content: flex-end;">
+          <button type="button" id="btnPinCancel">Abbrechen</button>
+          <button type="submit" class="btn-primary">Entsperren</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -688,8 +733,8 @@
     const ADMIN_PIN = "1873";
 
     const STORAGE_KEYS = {
-      PERSONEN: "personen",
-      STORNO_BACKUP: "stornoBackup"
+      PERSONEN: "ff_krugzell_personen_v1",
+      STORNO_BACKUP: "ff_krugzell_storno_v1"
     };
 
     const ROLLEN_PLAN = [
@@ -712,46 +757,32 @@
       7: "Schlauchtruppmann"
     };
 
-    const SAMPLE_PERSONEN = [
-      { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-1", telefon: "", arbeitgeber: "", notiz: "" } },
-      { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-2", telefon: "", arbeitgeber: "", notiz: "" } },
-      { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: { dienstgrad: "Gruppenführer", agtNr: "PA-3", telefon: "", arbeitgeber: "", notiz: "" } },
-      { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-4", telefon: "", arbeitgeber: "", notiz: "" } },
-      { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-5", telefon: "", arbeitgeber: "", notiz: "" } }
-    ];
-
     let state = {
       personen: [],
       stornoBackup: null,
       unlocked: false,
-      selectedStammId: null
+      selectedStammId: null,
+      pendingTabAfterUnlock: null
     };
 
-    function ensureUnlocked() {
-      if (state.unlocked) return true;
-      const entered = prompt("Bitte PIN für den Privatbereich eingeben:");
-      if (entered === ADMIN_PIN) {
-        state.unlocked = true;
-        updateLockUI();
-        showToast("Privatbereich entsperrt.");
-        return true;
-      }
-      if (entered !== null) {
-        alert("Falsche PIN!");
-      }
-      return false;
+    function openPinModal(targetTab) {
+      state.pendingTabAfterUnlock = targetTab || null;
+      const modal = document.getElementById("pinModal");
+      const input = document.getElementById("pinInput");
+      input.value = "";
+      modal.classList.add("open");
+      setTimeout(() => input.focus(), 50);
     }
 
-    function toggleAdminLock() {
-      if (state.unlocked) {
-        state.unlocked = false;
-        resetPersonForm();
-        switchTab("planung", true);
-        updateLockUI();
-        showToast("Privatbereich gesperrt.");
-      } else if (ensureUnlocked()) {
-        switchTab("tauglichkeit", true);
-      }
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+      state.pendingTabAfterUnlock = null;
+    }
+
+    function ensureUnlocked(targetTab) {
+      if (state.unlocked) return true;
+      openPinModal(targetTab);
+      return false;
     }
 
     function updateLockUI() {
@@ -993,17 +1024,16 @@
     async function syncToGoogleSheet(showFeedback) {
       const statusEl = document.getElementById("sheetSyncStatus");
       if (!GOOGLE_SCRIPT_URL) {
-        statusEl.textContent = "Nur lokal (keine Sheet-URL hinterlegt)";
-        if (showFeedback) showToast("Bitte oben in tauglichkeit.html die GOOGLE_SCRIPT_URL eintragen.");
+        statusEl.textContent = "Nur lokal";
         return;
       }
 
       try {
-        statusEl.textContent = "Synchronisiere mit Google Sheet...";
+        statusEl.textContent = "Speichere ins Sheet...";
         await fetch(GOOGLE_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "SYNC_ALL",
             personen: state.personen,
@@ -1013,21 +1043,20 @@
         statusEl.textContent = "Google Sheet synchronisiert";
         if (showFeedback) showToast("Daten an Google Sheet gesendet.");
       } catch (err) {
-        statusEl.textContent = "Sheet-Sync fehlgeschlagen";
+        statusEl.textContent = "Sheet-Sync Fehler";
         if (showFeedback) showToast("Fehler beim Sync: " + err.message);
       }
     }
 
     async function loadFromGoogleSheet(showFeedback) {
-      if (!GOOGLE_SCRIPT_URL) {
-        if (showFeedback) showToast("Keine GOOGLE_SCRIPT_URL eingetragen – nutze lokale Daten.");
-        return;
-      }
+      const statusEl = document.getElementById("sheetSyncStatus");
+      if (!GOOGLE_SCRIPT_URL) return;
 
       try {
-        const res = await fetch(GOOGLE_SCRIPT_URL);
+        statusEl.textContent = "Lade aus Google Sheet...";
+        const res = await fetch(GOOGLE_SCRIPT_URL, { redirect: "follow" });
         const data = await res.json();
-        if (data && Array.isArray(data.personen) && data.personen.length > 0) {
+        if (data && Array.isArray(data.personen)) {
           const attendanceByKey = new Map();
           state.personen.forEach(p => attendanceByKey.set(makeNameKey(p.vorname, p.nachname), Boolean(p.anwesend)));
 
@@ -1044,12 +1073,16 @@
           if (state.stornoBackup) {
             localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
           }
-          document.getElementById("sheetSyncStatus").textContent = "Mit Google Sheet verbunden";
+          statusEl.textContent = `Google Sheet verbunden (${state.personen.length} Personen)`;
           renderAll();
-          if (showFeedback) showToast("Daten aus Google Sheet geladen.");
+          if (showFeedback) showToast(`${state.personen.length} Personen aus Google Sheet geladen.`);
+        } else {
+          statusEl.textContent = "Antwort vom Sheet unerwartet";
+          if (showFeedback) showToast("Unerwartete Antwort vom Google Script.");
         }
       } catch (err) {
-        if (showFeedback) showToast("Konnte Google Sheet nicht laden: " + err.message);
+        statusEl.textContent = "Sheet nicht erreichbar (offline/Freigabe prüfen)";
+        if (showFeedback) showToast("Sheet-Abruf fehlgeschlagen: " + err.message);
       }
     }
 
@@ -1064,10 +1097,8 @@
             state.personen = parsed.map(p => ({ ...p, stammdaten: normalizeStammdaten(p.stammdaten) }));
           }
         } catch (e) {
-          state.personen = structuredClone(SAMPLE_PERSONEN);
+          state.personen = [];
         }
-      } else {
-        state.personen = structuredClone(SAMPLE_PERSONEN);
       }
 
       if (state.personen.length > 0 && !state.selectedStammId) {
@@ -1085,7 +1116,7 @@
 
     function renderAll() {
       const today = getTodayDate();
-      document.getElementById("todayLabel").firstChild.textContent = `Heute: ${formatGermanDate(today)} · `;
+      document.getElementById("todayLabel").textContent = `Heute: ${formatGermanDate(today)}`;
 
       if (state.selectedStammId && !state.personen.some(p => p.id === state.selectedStammId)) {
         state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
@@ -1146,8 +1177,8 @@
             <td>${escapeHtml(p.streckeStr)}</td>
             <td>${escapeHtml(p.uebungStr)}</td>
             <td>
-              <button type="button" class="btn-sm" onclick="editPerson('${p.id}')">Bearbeiten</button>
-              <button type="button" class="btn-sm" onclick="deletePerson('${p.id}')">Löschen</button>
+              <button type="button" class="btn-sm" data-action="edit" data-id="${escapeHtml(p.id)}">Bearbeiten</button>
+              <button type="button" class="btn-sm" data-action="delete" data-id="${escapeHtml(p.id)}">Löschen</button>
             </td>
           </tr>
         `;
@@ -1211,24 +1242,28 @@
       const tbody = document.getElementById("planungBody");
       tbody.innerHTML = "";
 
-      planning.rows.forEach(r => {
-        const badge = (r.anwesend && !r.isTauglich)
-          ? ` <span class="badge-nachruecker">Nachrücker</span>`
-          : "";
+      if (planning.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8">Noch keine Daten geladen – bitte oben auf „↻ Aus Google Sheet laden“ klicken.</td></tr>`;
+      } else {
+        planning.rows.forEach(r => {
+          const badge = (r.anwesend && !r.isTauglich)
+            ? ` <span class="badge-nachruecker">Nachrücker</span>`
+            : "";
 
-        tbody.innerHTML += `
-          <tr>
-            <td><input type="checkbox" class="check-big" ${r.anwesend ? "checked" : ""} onchange="toggleAnwesend('${r.id}', this.checked)" /></td>
-            <td>${escapeHtml(r.vorname)}</td>
-            <td>${escapeHtml(r.nachname)}</td>
-            <td>${escapeHtml(r.tauglichkeit)}${badge}</td>
-            <td>${escapeHtml(r.uebungStr)}</td>
-            <td>${r.tageSeitdem === null ? "" : escapeHtml(String(r.tageSeitdem))}</td>
-            <td>${r.rang === null ? "" : escapeHtml(String(r.rang))}</td>
-            <td>${escapeHtml(r.vorschlag)}</td>
-          </tr>
-        `;
-      });
+          tbody.innerHTML += `
+            <tr>
+              <td><input type="checkbox" class="check-big" data-id="${escapeHtml(r.id)}" ${r.anwesend ? "checked" : ""} /></td>
+              <td>${escapeHtml(r.vorname)}</td>
+              <td>${escapeHtml(r.nachname)}</td>
+              <td>${escapeHtml(r.tauglichkeit)}${badge}</td>
+              <td>${escapeHtml(r.uebungStr)}</td>
+              <td>${r.tageSeitdem === null ? "" : escapeHtml(String(r.tageSeitdem))}</td>
+              <td>${r.rang === null ? "" : escapeHtml(String(r.rang))}</td>
+              <td>${escapeHtml(r.vorschlag)}</td>
+            </tr>
+          `;
+        });
+      }
 
       const rollenBody = document.getElementById("rollenBody");
       rollenBody.innerHTML = "";
@@ -1274,11 +1309,11 @@
           <span><strong>${escapeHtml(p.nachname)}, ${escapeHtml(p.vorname)}</strong></span>
           <span class="sub">${escapeHtml(badgeText)}</span>
         `;
-        btn.onclick = () => {
+        btn.addEventListener("click", () => {
           state.selectedStammId = p.id;
           renderStammdatenList();
           renderStammdatenDetail();
-        };
+        });
         listEl.appendChild(btn);
       });
     }
@@ -1308,32 +1343,6 @@
       document.getElementById("sNotiz").value = sd.notiz;
     }
 
-    function saveStammdatenDetail(event) {
-      event.preventDefault();
-      if (!ensureUnlocked()) return;
-      const id = document.getElementById("stammPersonId").value;
-      const person = state.personen.find(p => p.id === id);
-      if (!person) return;
-
-      person.stammdaten = normalizeStammdaten({
-        dienstgrad: document.getElementById("sDienstgrad").value,
-        agtNr: document.getElementById("sAgtNr").value,
-        telefon: document.getElementById("sTelefon").value,
-        arbeitgeber: document.getElementById("sArbeitgeber").value,
-        notiz: document.getElementById("sNotiz").value
-      });
-
-      saveState();
-      renderStammdatenList();
-      showToast(`Stammdaten für ${person.vorname} ${person.nachname} gespeichert.`);
-    }
-
-    function deleteSelectedFromStamm() {
-      if (!ensureUnlocked()) return;
-      const id = document.getElementById("stammPersonId").value;
-      if (id) deletePerson(id);
-    }
-
     function renderBackupInfo() {
       const el = document.getElementById("backupInfo");
       if (!state.stornoBackup) {
@@ -1346,7 +1355,8 @@
     function switchTab(tabName, skipGuard) {
       const isPrivateTab = ["tauglichkeit", "stammdaten", "daten"].includes(tabName);
       if (isPrivateTab && !skipGuard && !state.unlocked) {
-        if (!ensureUnlocked()) return;
+        openPinModal(tabName);
+        return;
       }
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1357,63 +1367,15 @@
       renderAll();
     }
 
-    function handlePersonSubmit(event) {
-      event.preventDefault();
-      if (!ensureUnlocked()) return;
-
-      const editId = document.getElementById("editId").value;
-      const vorname = document.getElementById("fVorname").value.trim();
-      const nachname = document.getElementById("fNachname").value.trim();
-      const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
-      const g263 = document.getElementById("fG263").value.trim();
-      const fwdv7 = document.getElementById("fFwdv7").value.trim();
-      const strecke = document.getElementById("fStrecke").value.trim();
-      const uebung = document.getElementById("fUebung").value.trim();
-
-      const dateFields = [
-        ["G26.3", g263],
-        ["Unterweisung FwDV 7", fwdv7],
-        ["Atemschutzstrecke", strecke],
-        ["Einsatzübung / EINSATZ", uebung]
-      ];
-      for (const [label, val] of dateFields) {
-        if (val && !parseGermanDate(val)) {
-          showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
-          return;
-        }
-      }
-
-      if (editId) {
-        const idx = state.personen.findIndex(p => p.id === editId);
-        if (idx !== -1) {
-          state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
-          showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
-        }
-      } else {
-        const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        state.personen.push({
-          id: newId,
-          vorname,
-          nachname,
-          intervall,
-          g263,
-          fwdv7,
-          strecke,
-          uebung,
-          anwesend: false,
-          stammdaten: normalizeStammdaten({})
-        });
-        state.selectedStammId = newId;
-        showToast(`${vorname} ${nachname} hinzugefügt.`);
-      }
-
-      saveState();
-      resetPersonForm();
-      renderAll();
+    function resetPersonForm() {
+      document.getElementById("personForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("fIntervall").value = 3;
+      document.getElementById("savePersonBtn").textContent = "Person speichern";
     }
 
     function editPerson(id) {
-      if (!ensureUnlocked()) return;
+      if (!ensureUnlocked("tauglichkeit")) return;
       const person = state.personen.find(p => p.id === id);
       if (!person) return;
       document.getElementById("editId").value = person.id;
@@ -1442,24 +1404,18 @@
       showToast("Geräteträger entfernt.");
     }
 
-    function resetPersonForm() {
-      document.getElementById("personForm").reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("fIntervall").value = 3;
-      document.getElementById("savePersonBtn").textContent = "Person speichern";
-    }
-
-    function toggleAnwesend(id, checked) {
-      const person = state.personen.find(p => p.id === id);
-      if (!person) return;
-      person.anwesend = Boolean(checked);
-      localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
-      renderAll();
+    function formatFileStamp(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
     }
 
     function triggerJSONDownload(payload, suffix) {
-      const now = new Date();
-      const stamp = formatFileStamp(now);
+      const stamp = formatFileStamp(new Date());
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1471,23 +1427,12 @@
       setTimeout(() => URL.revokeObjectURL(url), 500);
     }
 
-    function formatFileStamp(d) {
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const hh = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      const ss = String(d.getSeconds()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
-    }
-
     function startUebung() {
       const today = getTodayDate();
-      const evaluated = state.personen.map(p => evaluatePerson(p, today));
-      const count = evaluated.filter(p => p.anwesend).length;
+      const count = state.personen.filter(p => p.anwesend).length;
 
       if (count === 0) {
-        alert("Bitte zuerst mindestens einen Kollegen als anwesend markieren.");
+        showToast("Bitte zuerst mindestens einen Kollegen als anwesend markieren.");
         return;
       }
 
@@ -1515,4 +1460,531 @@
         }))
       };
 
-      const todayStr = formatGermanDate
+      const todayStr = formatGermanDate(today);
+      const resetAttendance = document.getElementById("resetAttendanceAfterStart").checked;
+
+      state.personen.forEach(p => {
+        if (p.anwesend) {
+          p.uebung = todayStr;
+          p.fwdv7 = todayStr;
+          if (resetAttendance) p.anwesend = false;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Übung abgeschlossen: Sicherung erstellt & Daten für ${count} Kollegen aktualisiert.`);
+    }
+
+    function storniereUebung() {
+      if (!state.stornoBackup || !Array.isArray(state.stornoBackup.entries)) {
+        showToast("Kein Storno-Backup vorhanden.");
+        return;
+      }
+
+      if (!confirm("Übung wirklich stornieren? Vorher wird eine Sicherungskopie erstellt.")) {
+        return;
+      }
+
+      triggerJSONDownload({
+        exportedAt: new Date().toISOString(),
+        reason: "vor-Stornierung",
+        personen: state.personen,
+        stornoBackup: state.stornoBackup
+      }, "vor-Stornierung");
+
+      const personByKey = new Map();
+      state.personen.forEach(p => personByKey.set(makeNameKey(p.vorname, p.nachname), p));
+
+      state.stornoBackup.entries.forEach(entry => {
+        const match = personByKey.get(makeNameKey(entry.vorname, entry.nachname));
+        if (match) {
+          match.uebung = entry.gesicherteUebung || "";
+          match.fwdv7 = entry.gesicherteFwdv7 || "";
+        }
+      });
+
+      state.personen.forEach(p => { p.anwesend = false; });
+
+      saveState();
+      renderAll();
+      showToast("Übung storniert: Sicherung erstellt und Daten zurückgesetzt.");
+    }
+
+    function exportNachweisCSV() {
+      if (!ensureUnlocked("daten")) return;
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const header = [
+        "Wehr", "Stand", "Vorname", "Nachname", "Tauglichkeit", "Begründung",
+        "Intervall (Jahre)", "G26.3", "Nächster Termin",
+        "Unterweisung nach FwDV 7", "Atemschutzstrecke", "Einsatzübung oder EINSATZ"
+      ];
+
+      const standStr = formatGermanDate(today);
+      const lines = [header.join(";")];
+      evaluated.forEach(p => {
+        const row = [
+          "Freiwillige Feuerwehr Krugzell",
+          standStr,
+          p.vorname,
+          p.nachname,
+          p.tauglichkeit,
+          p.begruendung,
+          p.intervall,
+          p.g263Str,
+          p.naechsterTerminStr,
+          p.fwdv7Str,
+          p.streckeStr,
+          p.uebungStr
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsnachweis_Krugzell_${formatFileStamp(today)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast("Tauglichkeitsnachweis (CSV) exportiert.");
+    }
+
+    function exportNachweisblatt() {
+      if (!ensureUnlocked("daten")) return;
+      const today = getTodayDate();
+      const standStr = formatGermanDate(today);
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const tauglichCount = evaluated.filter(p => p.isTauglich).length;
+      const nichtTauglichCount = evaluated.length - tauglichCount;
+
+      const rowsHtml = evaluated.map((p, i) => {
+        const badgeStyle = p.isTauglich
+          ? "background:#dcfce7;color:#14532d;font-weight:700;"
+          : "background:#fee2e2;color:#991b1b;font-weight:700;";
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(p.nachname)}, ${escapeHtml(p.vorname)}</td>
+            <td style="${badgeStyle}">${escapeHtml(p.tauglichkeit)}</td>
+            <td>${escapeHtml(p.begruendung || "–")}</td>
+            <td>${escapeHtml(String(p.intervall))} J.</td>
+            <td>${escapeHtml(p.g263Str || "–")}</td>
+            <td>${escapeHtml(p.naechsterTerminStr || "–")}</td>
+            <td>${escapeHtml(p.fwdv7Str || "–")}</td>
+            <td>${escapeHtml(p.streckeStr || "–")}</td>
+            <td>${escapeHtml(p.uebungStr || "–")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const printWin = window.open("", "_blank");
+      if (!printWin) {
+        showToast("Bitte Pop-ups für diese Seite erlauben.");
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="de">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Nachweisblatt Atemschutz – FF Krugzell (${standStr})</title>
+          <style>
+            body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 24px; font-size: 11pt; }
+            h1 { margin: 0 0 4px; font-size: 16pt; }
+            .meta { color: #4b5563; font-size: 9.5pt; margin-bottom: 14px; }
+            .summary { display: flex; gap: 20px; margin-bottom: 14px; font-size: 10pt; }
+            .summary div { border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; }
+            table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+            th, td { border: 1px solid #9ca3af; padding: 5px 7px; text-align: left; }
+            th { background: #1e3a5f; color: #fff; }
+            .sign-box { margin-top: 28px; display: flex; justify-content: space-between; gap: 40px; font-size: 9.5pt; }
+            .sign-line { flex: 1; border-top: 1px solid #374151; padding-top: 6px; }
+            @media print { .no-print { display: none; } body { margin: 10px; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom: 14px;">
+            <button onclick="window.print()" style="padding:8px 14px;font-weight:bold;cursor:pointer;">Drucken / Als PDF speichern</button>
+          </div>
+          <h1>Nachweisblatt Atemschutz – Tauglichkeitsliste</h1>
+          <div class="meta">Freiwillige Feuerwehr Krugzell · Stand: ${escapeHtml(standStr)} · Auszug Tauglichkeitsliste</div>
+          <div class="summary">
+            <div>Gesamt: <strong>${evaluated.length}</strong></div>
+            <div>Tauglich: <strong>${tauglichCount}</strong></div>
+            <div>Nicht tauglich: <strong>${nichtTauglichCount}</strong></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nr.</th>
+                <th>Name, Vorname</th>
+                <th>Status</th>
+                <th>Begründung</th>
+                <th>Intervall</th>
+                <th>G26.3</th>
+                <th>Nächster Termin</th>
+                <th>FwDV 7</th>
+                <th>Strecke</th>
+                <th>Übung / Einsatz</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="sign-box">
+            <div class="sign-line">Datum / Unterschrift Leiter Atemschutz</div>
+            <div class="sign-line">Datum / Sichtvermerk</div>
+          </div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    function exportCSV() {
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const header = [
+        "Vorname", "Nachname", "Tauglichkeit", "Begründung", "Intervall",
+        "G26.3", "Nächster Termin", "Unterweisung nach FwDV 7",
+        "Atemschutzstrecke", "Einsatzübung oder EINSATZ"
+      ];
+
+      const lines = [header.join(";")];
+      evaluated.forEach(p => {
+        const row = [
+          p.vorname, p.nachname, p.tauglichkeit, p.begruendung, p.intervall,
+          p.g263Str, p.naechsterTerminStr, p.fwdv7Str, p.streckeStr, p.uebungStr
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsliste_${formatFileStamp(today)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast("CSV exportiert.");
+    }
+
+    function parseSemicolonCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ";") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell !== ""));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function bindEvents() {
+      document.getElementById("lockToggleBtn").addEventListener("click", () => {
+        if (state.unlocked) {
+          state.unlocked = false;
+          resetPersonForm();
+          switchTab("planung", true);
+          updateLockUI();
+          showToast("Privatbereich gesperrt.");
+        } else {
+          openPinModal("tauglichkeit");
+        }
+      });
+
+      document.getElementById("btnPinCancel").addEventListener("click", closePinModal);
+      document.getElementById("pinModal").addEventListener("click", (e) => {
+        if (e.target.id === "pinModal") closePinModal();
+      });
+
+      document.getElementById("pinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = document.getElementById("pinInput").value.trim();
+        if (entered === ADMIN_PIN) {
+          const nextTab = state.pendingTabAfterUnlock || "tauglichkeit";
+          state.unlocked = true;
+          closePinModal();
+          updateLockUI();
+          switchTab(nextTab, true);
+          showToast("Privatbereich entsperrt.");
+        } else {
+          showToast("Falsche PIN!");
+          document.getElementById("pinInput").select();
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab, false));
+      });
+
+      document.getElementById("btnStartUebung").addEventListener("click", startUebung);
+      document.getElementById("btnStornoUebung").addEventListener("click", storniereUebung);
+      document.getElementById("btnReloadSheet1").addEventListener("click", () => loadFromGoogleSheet(true));
+      document.getElementById("btnReloadSheet2").addEventListener("click", () => loadFromGoogleSheet(true));
+      document.getElementById("btnSyncNow").addEventListener("click", () => syncToGoogleSheet(true));
+      document.getElementById("btnExportNachweisPdf").addEventListener("click", exportNachweisblatt);
+      document.getElementById("btnExportNachweisCsv").addEventListener("click", exportNachweisCSV);
+      document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+      document.getElementById("btnResetForm").addEventListener("click", resetPersonForm);
+      document.getElementById("stammSearch").addEventListener("input", renderStammdatenList);
+
+      document.getElementById("planungBody").addEventListener("change", (e) => {
+        if (e.target.matches("input[type='checkbox'][data-id]")) {
+          const id = e.target.dataset.id;
+          const person = state.personen.find(p => p.id === id);
+          if (person) {
+            person.anwesend = Boolean(e.target.checked);
+            localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById("tauglichkeitBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === "edit") editPerson(id);
+        if (btn.dataset.action === "delete") deletePerson(id);
+      });
+
+      document.getElementById("personForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("tauglichkeit")) return;
+
+        const editId = document.getElementById("editId").value;
+        const vorname = document.getElementById("fVorname").value.trim();
+        const nachname = document.getElementById("fNachname").value.trim();
+        const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
+        const g263 = document.getElementById("fG263").value.trim();
+        const fwdv7 = document.getElementById("fFwdv7").value.trim();
+        const strecke = document.getElementById("fStrecke").value.trim();
+        const uebung = document.getElementById("fUebung").value.trim();
+
+        const dateFields = [
+          ["G26.3", g263],
+          ["Unterweisung FwDV 7", fwdv7],
+          ["Atemschutzstrecke", strecke],
+          ["Einsatzübung / EINSATZ", uebung]
+        ];
+        for (const [label, val] of dateFields) {
+          if (val && !parseGermanDate(val)) {
+            showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
+            return;
+          }
+        }
+
+        if (editId) {
+          const idx = state.personen.findIndex(p => p.id === editId);
+          if (idx !== -1) {
+            state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
+            showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
+          }
+        } else {
+          const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          state.personen.push({
+            id: newId,
+            vorname,
+            nachname,
+            intervall,
+            g263,
+            fwdv7,
+            strecke,
+            uebung,
+            anwesend: false,
+            stammdaten: normalizeStammdaten({})
+          });
+          state.selectedStammId = newId;
+          showToast(`${vorname} ${nachname} hinzugefügt.`);
+        }
+
+        saveState();
+        resetPersonForm();
+        renderAll();
+      });
+
+      document.getElementById("stammDetailForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("stammdaten")) return;
+        const id = document.getElementById("stammPersonId").value;
+        const person = state.personen.find(p => p.id === id);
+        if (!person) return;
+
+        person.stammdaten = normalizeStammdaten({
+          dienstgrad: document.getElementById("sDienstgrad").value,
+          agtNr: document.getElementById("sAgtNr").value,
+          telefon: document.getElementById("sTelefon").value,
+          arbeitgeber: document.getElementById("sArbeitgeber").value,
+          notiz: document.getElementById("sNotiz").value
+        });
+
+        saveState();
+        renderStammdatenList();
+        showToast(`Stammdaten für ${person.vorname} ${person.nachname} gespeichert.`);
+      });
+
+      document.getElementById("btnDeleteStamm").addEventListener("click", () => {
+        const id = document.getElementById("stammPersonId").value;
+        if (id) deletePerson(id);
+      });
+
+      document.getElementById("csvFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const rows = parseSemicolonCSV(String(e.target.result || ""));
+          if (rows.length < 2) {
+            showToast("CSV enthält keine Datenzeilen.");
+            return;
+          }
+          const existingByKey = new Map();
+          state.personen.forEach(p => existingByKey.set(makeNameKey(p.vorname, p.nachname), p));
+          const imported = [];
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const vorname = String(cols[0] || "").trim();
+            const nachname = String(cols[1] || "").trim();
+            if (!vorname && !nachname) continue;
+            const prev = existingByKey.get(makeNameKey(vorname, nachname));
+            imported.push({
+              id: prev ? prev.id : ("imp_" + i + "_" + Date.now()),
+              vorname,
+              nachname,
+              intervall: Math.max(1, Number(cols[4]) || 3),
+              g263: String(cols[5] || "").trim(),
+              fwdv7: String(cols[7] || "").trim(),
+              strecke: String(cols[8] || "").trim(),
+              uebung: String(cols[9] || "").trim(),
+              anwesend: prev ? Boolean(prev.anwesend) : false,
+              stammdaten: normalizeStammdaten(prev?.stammdaten)
+            });
+          }
+          state.personen = imported;
+          if (!state.selectedStammId && state.personen[0]) state.selectedStammId = state.personen[0].id;
+          saveState();
+          renderAll();
+          showToast(`${imported.length} Personen aus CSV importiert.`);
+          event.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnDownloadJson").addEventListener("click", () => {
+        triggerJSONDownload({
+          exportedAt: new Date().toISOString(),
+          personen: state.personen,
+          stornoBackup: state.stornoBackup
+        }, "Komplettsicherung");
+        showToast("JSON-Komplettsicherung heruntergeladen.");
+      });
+
+      document.getElementById("jsonFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(String(e.target.result || "{}"));
+            if (!Array.isArray(data.personen)) throw new Error("Ungültiges JSON-Format");
+            state.personen = data.personen.map(p => ({ ...p, stammdaten: normalizeStammdaten(p.stammdaten) }));
+            state.stornoBackup = data.stornoBackup || null;
+            state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+            saveState();
+            renderAll();
+            showToast("JSON-Sicherung wiederhergestellt.");
+          } catch (err) {
+            showToast("Fehler beim Wiederherstellen: " + err.message);
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnLoadSamples").addEventListener("click", () => {
+        if (!ensureUnlocked("daten")) return;
+        if (!confirm("Aktuelle Daten durch 5 erfundene Beispielpersonen ersetzen?")) return;
+        state.personen = [
+          { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) }
+        ];
+        state.stornoBackup = null;
+        state.selectedStammId = state.personen[0].id;
+        saveState();
+        renderAll();
+        showToast("5 Beispielpersonen geladen.");
+      });
+    }
+
+    loadInitialState();
+    bindEvents();
+    renderAll();
+    loadFromGoogleSheet(false);
+  </script>
+</body>
+</html>
