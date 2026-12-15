@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Übungsplanung &amp; Tauglichkeit – Atemschutz</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5c6777;
+      --line: #d8dee8;
+      --primary: #b91c1c;
+      --ok-bg: #b5e6a2;
+      --ok-text: #14360a;
+      --bad-bg: #ff0000;
+      --bad-text: #ffffff;
+      --warn-bg: #fef3c7;
+      --warn-text: #78350f;
+      --soft-bg: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lock-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--soft-bg);
+    }
+
+    .lock-badge.unlocked {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .admin-only-tab {
+      display: none;
+    }
+
+    body.is-unlocked .admin-only-tab {
+      display: inline-flex;
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    button, .btn-like {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover, .btn-like:hover { filter: brightness(0.97); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    textarea,
+    select {
+      border: 1px solid #b8c2d1;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      min-height: 38px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid #edf0f5;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th:last-child, td:last-child { border-right: none; }
+
+    th {
+      background: #0f3d5e;
+      color: #fff;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    td.tauglich {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+
+    td.nicht-tauglich {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      font-weight: 700;
+    }
+
+    .badge-nachruecker {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f59e0b;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .due-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .due-pill.soon {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .check-big {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stammdaten-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .stammdaten-layout { grid-template-columns: 1fr; }
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .member-item {
+      text-align: left;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .member-item.active {
+      background: #fef2f2;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .overview-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .overview-table {
+      width: auto;
+      min-width: 240px;
+    }
+
+    .overview-table th { background: #1e3a5f; }
+    .status-table th { background: #162a45; }
+
+    .status-warn td:last-child {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #1c2430;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 50;
+      max-width: 420px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Übungsplanung &amp; Tauglichkeit</h1>
+        <div class="sub" id="todayLabel">Heute: – · <span id="sheetSyncStatus">Lokal aktiv</span></div>
+      </div>
+
+      <div class="header-right">
+        <span id="lockBadge" class="lock-badge">🔒 Privatbereich gesperrt</span>
+        <button type="button" class="btn-sm" id="lockToggleBtn" onclick="toggleAdminLock()">Privatbereich / PIN</button>
+
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="planung" onclick="switchTab('planung')">Übungsplan &amp; Fällige</button>
+          <button class="tab-btn admin-only-tab" data-tab="tauglichkeit" onclick="switchTab('tauglichkeit')">Tauglichkeitsliste (Blatt 1)</button>
+          <button class="tab-btn admin-only-tab" data-tab="stammdaten" onclick="switchTab('stammdaten')">Kundenstamm</button>
+          <button class="tab-btn admin-only-tab" data-tab="daten" onclick="switchTab('daten')">Sheet, Nachweis &amp; Backup</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="panel-planung" class="panel active">
+      <div class="card">
+        <h2>Übungsplanung</h2>
+        <p class="hint">
+          Anwesenheit abhaken – Taugliche werden immer zuerst, danach Nichttaugliche als deutlich markierte Nachrücker gereiht; innerhalb der Gruppen ältestes Einsatz-/Übungsdatum zuerst.
+        </p>
+
+        <div class="toolbar">
+          <button type="button" class="btn-success" onclick="startUebung()">Übung starten</button>
+          <button type="button" class="btn-danger" onclick="storniereUebung()">Übung stornieren</button>
+          <button type="button" class="btn-sm" onclick="loadFromGoogleSheet(true)">↻ Aus Google Sheet laden</button>
+          <label class="btn-like" style="font-weight: 500; cursor: pointer;">
+            <input type="checkbox" id="resetAttendanceAfterStart" class="check-big" />
+            Anwesenheit nach „Übung starten“ zurücksetzen
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3>Mannschaft / Reihenfolge (tblEinsatzplanung)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Anwesend</th>
+                    <th>Vorname</th>
+                    <th>Nachname</th>
+                    <th>Tauglichkeit</th>
+                    <th>Letzte Übung / Einsatz</th>
+                    <th>Tage seitdem</th>
+                    <th>Rang</th>
+                    <th>Vorschlag</th>
+                  </tr>
+                </thead>
+                <tbody id="planungBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3>Rollenzuteilung (7 Plätze)</h3>
+            <div class="table-wrap" style="margin-bottom: 16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Priorität</th>
+                    <th>Funktion</th>
+                    <th>Platz</th>
+                    <th>Kollege</th>
+                    <th>Letzte Übung / Einsatz</th>
+                  </tr>
+                </thead>
+                <tbody id="rollenBody"></tbody>
+              </table>
+            </div>
+
+            <h3>Kurzstatus</h3>
+            <div class="table-wrap">
+              <table class="status-table">
+                <thead>
+                  <tr>
+                    <th>Kurzstatus</th>
+                    <th>Anzahl</th>
+                  </tr>
+                </thead>
+                <tbody id="kurzstatusBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Kurzübersicht: Aktuell fällig / abgelaufen</h2>
+        <p class="hint">
+          Kompakte Übersicht, welche Punkte aktuell abgelaufen sind oder in den nächsten 30 Tagen fällig werden (Details &amp; Bearbeitung im geschützten Privatbereich).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Geräteträger</th>
+                <th>Status</th>
+                <th>Aktuell fällig / abgelaufen</th>
+              </tr>
+            </thead>
+            <tbody id="faelligBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-tauglichkeit" class="panel">
+      <div class="card">
+        <h2>Atemschutzgeräteträger hinzufügen / bearbeiten</h2>
+        <p class="hint">
+          Gepflegt werden Stammdaten, G26.3-Intervall (in Jahren) und Datumswerte. Tauglichkeit, Nächster Termin und Begründung werden live berechnet und mit dem Google Sheet synchronisiert.
+        </p>
+        <form id="personForm" onsubmit="handlePersonSubmit(event)">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="fVorname">Vorname *</label>
+              <input type="text" id="fVorname" required placeholder="z. B. Lukas" />
+            </div>
+            <div class="field">
+              <label for="fNachname">Nachname *</label>
+              <input type="text" id="fNachname" required placeholder="z. B. Huber" />
+            </div>
+            <div class="field">
+              <label for="fIntervall">Intervall G26.3 (Jahre) *</label>
+              <input type="number" id="fIntervall" min="1" max="10" step="1" value="3" required />
+            </div>
+            <div class="field">
+              <label for="fG263">G26.3 (TT.MM.JJJJ)</label>
+              <input type="text" id="fG263" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fFwdv7">Unterweisung FwDV 7</label>
+              <input type="text" id="fFwdv7" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fStrecke">Atemschutzstrecke</label>
+              <input type="text" id="fStrecke" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fUebung">Einsatzübung / EINSATZ</label>
+              <input type="text" id="fUebung" placeholder="TT.MM.JJJJ" />
+            </div>
+          </div>
+          <div class="toolbar" style="margin-bottom: 0;">
+            <button type="submit" class="btn-primary" id="savePersonBtn">Person speichern</button>
+            <button type="button" onclick="resetPersonForm()">Formular leeren</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Tauglichkeitsliste (Blatt 1 / Tabelle1)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vorname</th>
+                <th>Nachname</th>
+                <th>Tauglichkeit</th>
+                <th>Begründung</th>
+                <th>Intervall</th>
+                <th>G26.3</th>
+                <th>Nächster Termin</th>
+                <th>Unterweisung nach FwDV 7</th>
+                <th>Atemschutzstrecke</th>
+                <th>Einsatzübung oder EINSATZ</th>
+                <th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="tauglichkeitBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tauglichkeitsübersicht</h2>
+        <div class="overview-box">
+          <table class="overview-table">
+            <thead>
+              <tr>
+                <th>Tauglichkeit</th>
+                <th>Anzahl</th>
+              </tr>
+            </thead>
+            <tbody id="overviewBody"></tbody>
+          </table>
+          <svg id="pieChart" width="220" height="220" viewBox="-110 -110 220 220" aria-label="Kreisdiagramm Tauglichkeitsübersicht"></svg>
+          <div id="pieLegend" class="sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-stammdaten" class="panel">
+      <div class="card">
+        <h2>Kundenstamm / Stammdaten der Geräteträger</h2>
+        <p class="hint">
+          Persönliche/organisatorische Ergänzungen pro Mitglied (Ausrüstung, Erreichbarkeit, Dienstgrad, Notizen). Wird ebenfalls im Blatt <code>Stammdaten</code> im Google Sheet gespeichert.
+        </p>
+
+        <div class="stammdaten-layout">
+          <div>
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="stammSearch">Geräteträger suchen</label>
+              <input type="text" id="stammSearch" placeholder="Name filtern..." oninput="renderStammdatenList()" />
+            </div>
+            <div id="stammMemberList" class="member-list"></div>
+          </div>
+
+          <form id="stammDetailForm" onsubmit="saveStammdatenDetail(event)">
+            <h3 id="stammSelectedTitle" style="margin-top: 0;">Geräteträger auswählen</h3>
+            <input type="hidden" id="stammPersonId" />
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="sDienstgrad">Dienstgrad / Funktion</label>
+                <input type="text" id="sDienstgrad" placeholder="z. B. Feuerwehrmann, Gruppenführer" />
+              </div>
+              <div class="field">
+                <label for="sAgtNr">PA / Maske / Gerät-Nr.</label>
+                <input type="text" id="sAgtNr" placeholder="z. B. PA-04 / Maske M" />
+              </div>
+              <div class="field">
+                <label for="sTelefon">Telefon / Erreichbarkeit</label>
+                <input type="tel" id="sTelefon" placeholder="z. B. 0151..." />
+              </div>
+              <div class="field">
+                <label for="sArbeitgeber">Arbeitgeber / Hinweis</label>
+                <input type="text" id="sArbeitgeber" placeholder="z. B. Schichtdienst / Pendler" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 12px;">
+              <label for="sNotiz">Persönliche Notizen / Nachpflege</label>
+              <textarea id="sNotiz" placeholder="Zusätzliche Infos, Termine oder Besonderheiten..."></textarea>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 0;">
+              <button type="submit" class="btn-success">Stammdaten speichern</button>
+              <button type="button" class="btn-danger" onclick="deleteSelectedFromStamm()">Geräteträger entfernen</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-daten" class="panel">
+      <div class="card">
+        <h2>Nachweisblatt Atemschutz &amp; Google Sheet</h2>
+        <p class="hint">
+          Nachweisblatt ohne private Zusatzfelder aus dem Kundenstamm ausgeben oder Daten mit dem Google Sheet abgleichen.
+        </p>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" onclick="exportNachweisblatt()">Nachweisblatt Atemschutz (Druck / PDF)</button>
+          <button type="button" onclick="exportNachweisCSV()">Tauglichkeitsnachweis (CSV)</button>
+          <button type="button" class="btn-success" onclick="syncToGoogleSheet(true)">Jetzt ins Google Sheet speichern</button>
+          <button type="button" onclick="loadFromGoogleSheet(true)">Aus Google Sheet neu laden</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>CSV-Import &amp; -Export (Trennzeichen „;“, TT.MM.JJJJ, UTF-8)</h2>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" onclick="exportCSV()">CSV exportieren</button>
+          <label class="btn-like">
+            CSV importieren
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)" />
+          </label>
+          <button type="button" onclick="loadSampleData()">5 Beispielpersonen laden</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>JSON-Komplettsicherung &amp; Storno-Stand</h2>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" onclick="downloadFullJSON()">JSON-Komplettsicherung herunterladen</button>
+          <label class="btn-like">
+            JSON-Sicherung wiederherstellen
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)" />
+          </label>
+        </div>
+        <div id="backupInfo" class="sub">Storno-Backup: Noch keine Sicherung vorhanden.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfp3G7iCoc2ypq1l8l1dz6tkC4SPwhbDchK7MSbly8QNG2lvH1NU754ClwPnfWbXy_/exec";
+    const ADMIN_PIN = "1873";
+
+    const STORAGE_KEYS = {
+      PERSONEN: "personen",
+      STORNO_BACKUP: "stornoBackup"
+    };
+
+    const ROLLEN_PLAN = [
+      { prioritaet: 1, funktion: "Angriffstruppführer", platz: 1 },
+      { prioritaet: 1, funktion: "Angriffstruppmann", platz: 2 },
+      { prioritaet: 2, funktion: "Wassertruppführer", platz: 1 },
+      { prioritaet: 2, funktion: "Wassertruppmann", platz: 2 },
+      { prioritaet: 3, funktion: "Melder / ASÜ", platz: 1 },
+      { prioritaet: 4, funktion: "Schlauchtruppführer", platz: 1 },
+      { prioritaet: 4, funktion: "Schlauchtruppmann", platz: 2 }
+    ];
+
+    const FUNKTION_NACH_RANG = {
+      1: "Angriffstruppführer",
+      2: "Angriffstruppmann",
+      3: "Wassertruppführer",
+      4: "Wassertruppmann",
+      5: "Melder / ASÜ",
+      6: "Schlauchtruppführer",
+      7: "Schlauchtruppmann"
+    };
+
+    const SAMPLE_PERSONEN = [
+      { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-1", telefon: "", arbeitgeber: "", notiz: "" } },
+      { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-2", telefon: "", arbeitgeber: "", notiz: "" } },
+      { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: { dienstgrad: "Gruppenführer", agtNr: "PA-3", telefon: "", arbeitgeber: "", notiz: "" } },
+      { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-4", telefon: "", arbeitgeber: "", notiz: "" } },
+      { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: { dienstgrad: "Atemschutzgeräteträger", agtNr: "PA-5", telefon: "", arbeitgeber: "", notiz: "" } }
+    ];
+
+    let state = {
+      personen: [],
+      stornoBackup: null,
+      unlocked: false,
+      selectedStammId: null
+    };
+
+    function ensureUnlocked() {
+      if (state.unlocked) return true;
+      const entered = prompt("Bitte PIN für den Privatbereich eingeben:");
+      if (entered === ADMIN_PIN) {
+        state.unlocked = true;
+        updateLockUI();
+        showToast("Privatbereich entsperrt.");
+        return true;
+      }
+      if (entered !== null) {
+        alert("Falsche PIN!");
+      }
+      return false;
+    }
+
+    function toggleAdminLock() {
+      if (state.unlocked) {
+        state.unlocked = false;
+        resetPersonForm();
+        switchTab("planung", true);
+        updateLockUI();
+        showToast("Privatbereich gesperrt.");
+      } else if (ensureUnlocked()) {
+        switchTab("tauglichkeit", true);
+      }
+    }
+
+    function updateLockUI() {
+      const badge = document.getElementById("lockBadge");
+      const btn = document.getElementById("lockToggleBtn");
+      document.body.classList.toggle("is-unlocked", state.unlocked);
+
+      if (state.unlocked) {
+        badge.textContent = "🔓 Privatbereich offen";
+        badge.classList.add("unlocked");
+        btn.textContent = "Sperren";
+        renderStammdatenList();
+        renderStammdatenDetail();
+      } else {
+        badge.textContent = "🔒 Privatbereich gesperrt";
+        badge.classList.remove("unlocked");
+        btn.textContent = "Privatbereich / PIN";
+      }
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function parseGermanDate(str) {
+      if (!str || typeof str !== "string") return null;
+      const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(str.trim());
+      if (!match) return null;
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      const year = Number(match[3]);
+      if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+      const d = new Date(year, month - 1, day);
+      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+      return d;
+    }
+
+    function formatGermanDate(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return "";
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function addYears(dateObj, years) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      const y = Number(years) || 0;
+      const targetYear = dateObj.getFullYear() + y;
+      const targetMonth = dateObj.getMonth();
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(dateObj.getDate(), lastDay));
+    }
+
+    function addDays(dateObj, days) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + Number(days));
+    }
+
+    function diffDays(laterDate, earlierDate) {
+      const msPerDay = 86400000;
+      const utcLater = Date.UTC(laterDate.getFullYear(), laterDate.getMonth(), laterDate.getDate());
+      const utcEarlier = Date.UTC(earlierDate.getFullYear(), earlierDate.getMonth(), earlierDate.getDate());
+      return Math.round((utcLater - utcEarlier) / msPerDay);
+    }
+
+    function makeNameKey(vorname, nachname) {
+      return `${String(vorname || "").trim().toLowerCase()}|${String(nachname || "").trim().toLowerCase()}`;
+    }
+
+    function normalizeStammdaten(raw) {
+      const s = raw && typeof raw === "object" ? raw : {};
+      return {
+        dienstgrad: String(s.dienstgrad || "").trim(),
+        agtNr: String(s.agtNr || "").trim(),
+        telefon: String(s.telefon || "").trim(),
+        arbeitgeber: String(s.arbeitgeber || "").trim(),
+        notiz: String(s.notiz || "").trim()
+      };
+    }
+
+    function evaluatePerson(rawPerson, today) {
+      const vorname = String(rawPerson.vorname || "").trim();
+      const nachname = String(rawPerson.nachname || "").trim();
+      const intervall = Number(rawPerson.intervall) || 0;
+
+      const g263Date = parseGermanDate(rawPerson.g263);
+      const fwdv7Date = parseGermanDate(rawPerson.fwdv7);
+      const streckeDate = parseGermanDate(rawPerson.strecke);
+      const uebungDate = parseGermanDate(rawPerson.uebung);
+
+      const naechsterTerminDate = g263Date ? addYears(g263Date, intervall) : null;
+
+      let begruendung = "";
+      if (!naechsterTerminDate) {
+        begruendung = "G26.3 fehlt";
+      } else if (naechsterTerminDate < today) {
+        begruendung = "G26.3 abgelaufen";
+      } else if (!fwdv7Date) {
+        begruendung = "FwDV 7 fehlt";
+      } else if (addDays(fwdv7Date, 365) < today) {
+        begruendung = "FwDV 7 abgelaufen";
+      } else if (!streckeDate) {
+        begruendung = "Atemschutzstrecke fehlt";
+      } else if (addDays(streckeDate, 365) < today) {
+        begruendung = "Atemschutzstrecke abgelaufen";
+      } else if (!uebungDate) {
+        begruendung = "Einsatzübung fehlt";
+      } else if (addDays(uebungDate, 365) < today) {
+        begruendung = "Einsatzübung abgelaufen";
+      }
+
+      const tauglich = begruendung === "";
+
+      const hinweise = [];
+      const checks = [
+        { label: "G26.3", dueDate: naechsterTerminDate, missing: !naechsterTerminDate },
+        { label: "FwDV 7", dueDate: fwdv7Date ? addDays(fwdv7Date, 365) : null, missing: !fwdv7Date },
+        { label: "Atemschutzstrecke", dueDate: streckeDate ? addDays(streckeDate, 365) : null, missing: !streckeDate },
+        { label: "Einsatzübung", dueDate: uebungDate ? addDays(uebungDate, 365) : null, missing: !uebungDate }
+      ];
+
+      checks.forEach(c => {
+        if (c.missing) {
+          hinweise.push({ text: `${c.label} fehlt`, urgent: true });
+        } else {
+          const daysLeft = diffDays(c.dueDate, today);
+          if (daysLeft < 0) {
+            hinweise.push({ text: `${c.label} abgelaufen (${formatGermanDate(c.dueDate)})`, urgent: true });
+          } else if (daysLeft <= 30) {
+            hinweise.push({ text: `${c.label} fällig in ${daysLeft} T. (${formatGermanDate(c.dueDate)})`, urgent: false });
+          }
+        }
+      });
+
+      return {
+        id: rawPerson.id,
+        vorname,
+        nachname,
+        intervall,
+        g263Str: g263Date ? formatGermanDate(g263Date) : String(rawPerson.g263 || "").trim(),
+        naechsterTerminStr: naechsterTerminDate ? formatGermanDate(naechsterTerminDate) : "",
+        fwdv7Str: fwdv7Date ? formatGermanDate(fwdv7Date) : String(rawPerson.fwdv7 || "").trim(),
+        streckeStr: streckeDate ? formatGermanDate(streckeDate) : String(rawPerson.strecke || "").trim(),
+        uebungStr: uebungDate ? formatGermanDate(uebungDate) : String(rawPerson.uebung || "").trim(),
+        uebungDate,
+        tauglichkeit: tauglich ? "Tauglich" : "Nicht tauglich",
+        isTauglich: tauglich,
+        begruendung,
+        hinweise,
+        anwesend: Boolean(rawPerson.anwesend),
+        stammdaten: normalizeStammdaten(rawPerson.stammdaten)
+      };
+    }
+
+    function computePlanning(evaluatedList, today) {
+      const rows = evaluatedList.map((p, idx) => {
+        const tageSeitdem = p.anwesend
+          ? (p.uebungDate ? diffDays(today, p.uebungDate) : 100000)
+          : null;
+        return { ...p, rowIndex: idx, tageSeitdem, rang: null, vorschlag: "" };
+      });
+
+      const anwesende = rows.filter(r => r.anwesend);
+      const anwesendeTauglicheCount = anwesende.filter(r => r.isTauglich).length;
+
+      anwesende.forEach((person, i) => {
+        const basis = person.isTauglich ? 0 : anwesendeTauglicheCount;
+        let aelter = 0;
+        let gleich = 0;
+
+        anwesende.forEach((other, j) => {
+          if (other.isTauglich !== person.isTauglich) return;
+          if (other.tageSeitdem > person.tageSeitdem) {
+            aelter++;
+          } else if (other.tageSeitdem === person.tageSeitdem && j <= i) {
+            gleich++;
+          }
+        });
+
+        const rang = basis + aelter + gleich;
+        person.rang = rang;
+        const funktion = FUNKTION_NACH_RANG[rang] || "Reserve";
+        person.vorschlag = person.isTauglich ? funktion : `⚠ ${funktion} – nicht tauglich`;
+      });
+
+      const rangMap = new Map();
+      anwesende.forEach(p => rangMap.set(p.rang, p));
+
+      const rollen = ROLLEN_PLAN.map(slot => {
+        const assigned = rangMap.get(slot.platz);
+        if (!assigned) return { ...slot, kollege: "–", letzteUebung: "" };
+        const fullName = `${assigned.vorname} ${assigned.nachname}`.trim();
+        return {
+          ...slot,
+          kollege: assigned.isTauglich ? fullName : `${fullName} ⚠ NICHT TAUGLICH`,
+          letzteUebung: assigned.uebungStr
+        };
+      });
+
+      const anwesendCount = anwesende.length;
+      const anwesendTauglichCount = anwesende.filter(p => p.isTauglich).length;
+
+      return {
+        rows,
+        rollen,
+        kurzstatus: {
+          anwesend: anwesendCount,
+          anwesendTauglich: anwesendTauglichCount,
+          anwesendNichtTauglich: anwesendCount - anwesendTauglichCount,
+          offenePlaetze: Math.max(0, 7 - anwesendCount)
+        }
+      };
+    }
+
+    function saveState() {
+      const compactPersonen = state.personen.map(p => ({
+        id: p.id,
+        vorname: String(p.vorname || "").trim(),
+        nachname: String(p.nachname || "").trim(),
+        intervall: Number(p.intervall) || 3,
+        g263: String(p.g263 || "").trim(),
+        fwdv7: String(p.fwdv7 || "").trim(),
+        strecke: String(p.strecke || "").trim(),
+        uebung: String(p.uebung || "").trim(),
+        anwesend: Boolean(p.anwesend),
+        stammdaten: normalizeStammdaten(p.stammdaten)
+      }));
+      localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(compactPersonen));
+      if (state.stornoBackup) {
+        localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.STORNO_BACKUP);
+      }
+      syncToGoogleSheet(false);
+    }
+
+    async function syncToGoogleSheet(showFeedback) {
+      const statusEl = document.getElementById("sheetSyncStatus");
+      if (!GOOGLE_SCRIPT_URL) {
+        statusEl.textContent = "Nur lokal (keine Sheet-URL hinterlegt)";
+        if (showFeedback) showToast("Bitte oben in tauglichkeit.html die GOOGLE_SCRIPT_URL eintragen.");
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Synchronisiere mit Google Sheet...";
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "SYNC_ALL",
+            personen: state.personen,
+            stornoBackup: state.stornoBackup
+          })
+        });
+        statusEl.textContent = "Google Sheet synchronisiert";
+        if (showFeedback) showToast("Daten an Google Sheet gesendet.");
+      } catch (err) {
+        statusEl.textContent = "Sheet-Sync fehlgeschlagen";
+        if (showFeedback) showToast("Fehler beim Sync: " + err.message);
+      }
+    }
+
+    async function loadFromGoogleSheet(showFeedback) {
+      if (!GOOGLE_SCRIPT_URL) {
+        if (showFeedback) showToast("Keine GOOGLE_SCRIPT_URL eingetragen – nutze lokale Daten.");
+        return;
+      }
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        if (data && Array.isArray(data.personen) && data.personen.length > 0) {
+          const attendanceByKey = new Map();
+          state.personen.forEach(p => attendanceByKey.set(makeNameKey(p.vorname, p.nachname), Boolean(p.anwesend)));
+
+          state.personen = data.personen.map(p => ({
+            ...p,
+            anwesend: attendanceByKey.get(makeNameKey(p.vorname, p.nachname)) || false,
+            stammdaten: normalizeStammdaten(p.stammdaten)
+          }));
+          if (data.stornoBackup) {
+            state.stornoBackup = data.stornoBackup;
+          }
+          state.selectedStammId = state.personen[0]?.id || null;
+          localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+          if (state.stornoBackup) {
+            localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
+          }
+          document.getElementById("sheetSyncStatus").textContent = "Mit Google Sheet verbunden";
+          renderAll();
+          if (showFeedback) showToast("Daten aus Google Sheet geladen.");
+        }
+      } catch (err) {
+        if (showFeedback) showToast("Konnte Google Sheet nicht laden: " + err.message);
+      }
+    }
+
+    function loadInitialState() {
+      const savedPersonen = localStorage.getItem(STORAGE_KEYS.PERSONEN);
+      const savedBackup = localStorage.getItem(STORAGE_KEYS.STORNO_BACKUP);
+
+      if (savedPersonen) {
+        try {
+          const parsed = JSON.parse(savedPersonen);
+          if (Array.isArray(parsed)) {
+            state.personen = parsed.map(p => ({ ...p, stammdaten: normalizeStammdaten(p.stammdaten) }));
+          }
+        } catch (e) {
+          state.personen = structuredClone(SAMPLE_PERSONEN);
+        }
+      } else {
+        state.personen = structuredClone(SAMPLE_PERSONEN);
+      }
+
+      if (state.personen.length > 0 && !state.selectedStammId) {
+        state.selectedStammId = state.personen[0].id;
+      }
+
+      if (savedBackup) {
+        try {
+          state.stornoBackup = JSON.parse(savedBackup);
+        } catch (e) {
+          state.stornoBackup = null;
+        }
+      }
+    }
+
+    function renderAll() {
+      const today = getTodayDate();
+      document.getElementById("todayLabel").firstChild.textContent = `Heute: ${formatGermanDate(today)} · `;
+
+      if (state.selectedStammId && !state.personen.some(p => p.id === state.selectedStammId)) {
+        state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+      }
+
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const planning = computePlanning(evaluated, today);
+
+      renderPlanung(planning);
+      renderFaelligUebersicht(evaluated);
+      renderTauglichkeit(evaluated);
+      renderOverview(evaluated);
+      updateLockUI();
+      renderBackupInfo();
+    }
+
+    function renderFaelligUebersicht(evaluated) {
+      const tbody = document.getElementById("faelligBody");
+      tbody.innerHTML = "";
+
+      const relevant = evaluated.filter(p => !p.isTauglich || p.hinweise.length > 0);
+      if (relevant.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3">Aktuell sind keine Tauglichkeiten abgelaufen oder in den nächsten 30 Tagen fällig.</td></tr>`;
+        return;
+      }
+
+      relevant.forEach(p => {
+        const pills = p.hinweise.map(h =>
+          `<span class="due-pill ${h.urgent ? "" : "soon"}">${escapeHtml(h.text)}</span>`
+        ).join(" ");
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(p.vorname)} ${escapeHtml(p.nachname)}</strong></td>
+            <td class="${p.isTauglich ? "tauglich" : "nicht-tauglich"}">${escapeHtml(p.tauglichkeit)}</td>
+            <td style="white-space: normal;">${pills || "–"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderTauglichkeit(evaluated) {
+      const tbody = document.getElementById("tauglichkeitBody");
+      tbody.innerHTML = "";
+
+      evaluated.forEach(p => {
+        const statusClass = p.isTauglich ? "tauglich" : "nicht-tauglich";
+        tbody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(p.vorname)}</td>
+            <td>${escapeHtml(p.nachname)}</td>
+            <td class="${statusClass}">${escapeHtml(p.tauglichkeit)}</td>
+            <td class="${statusClass}">${escapeHtml(p.begruendung)}</td>
+            <td>${escapeHtml(String(p.intervall))}</td>
+            <td>${escapeHtml(p.g263Str)}</td>
+            <td>${escapeHtml(p.naechsterTerminStr)}</td>
+            <td>${escapeHtml(p.fwdv7Str)}</td>
+            <td>${escapeHtml(p.streckeStr)}</td>
+            <td>${escapeHtml(p.uebungStr)}</td>
+            <td>
+              <button type="button" class="btn-sm" onclick="editPerson('${p.id}')">Bearbeiten</button>
+              <button type="button" class="btn-sm" onclick="deletePerson('${p.id}')">Löschen</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderOverview(evaluated) {
+      const tauglichCount = evaluated.filter(p => p.isTauglich).length;
+      const nichtTauglichCount = evaluated.length - tauglichCount;
+
+      document.getElementById("overviewBody").innerHTML = `
+        <tr><td>Tauglich</td><td>${tauglichCount}</td></tr>
+        <tr><td>Nicht tauglich</td><td>${nichtTauglichCount}</td></tr>
+      `;
+
+      const svg = document.getElementById("pieChart");
+      const legend = document.getElementById("pieLegend");
+      const total = tauglichCount + nichtTauglichCount;
+
+      if (total === 0) {
+        svg.innerHTML = `<circle cx="0" cy="0" r="95" fill="#e5e7eb"></circle>`;
+        legend.textContent = "Keine Personen vorhanden.";
+        return;
+      }
+
+      const slices = [
+        { value: tauglichCount, color: "#15803d" },
+        { value: nichtTauglichCount, color: "#dc2626" }
+      ];
+
+      let cumulativeAngle = 0;
+      let paths = "";
+      const radius = 95;
+
+      slices.forEach(slice => {
+        if (slice.value <= 0) return;
+        const fraction = slice.value / total;
+        if (fraction >= 0.9999) {
+          paths += `<circle cx="0" cy="0" r="${radius}" fill="${slice.color}"></circle>`;
+          return;
+        }
+        const startAngle = cumulativeAngle * 2 * Math.PI;
+        cumulativeAngle += fraction;
+        const endAngle = cumulativeAngle * 2 * Math.PI;
+        const x1 = radius * Math.sin(startAngle);
+        const y1 = -radius * Math.cos(startAngle);
+        const x2 = radius * Math.sin(endAngle);
+        const y2 = -radius * Math.cos(endAngle);
+        const largeArc = fraction > 0.5 ? 1 : 0;
+        paths += `<path d="M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${slice.color}" stroke="#fff" stroke-width="2"></path>`;
+      });
+
+      svg.innerHTML = paths;
+      legend.innerHTML = `
+        <div><span style="color:#15803d;font-weight:700;">■</span> Tauglich: <strong>${tauglichCount}</strong></div>
+        <div><span style="color:#dc2626;font-weight:700;">■</span> Nicht tauglich: <strong>${nichtTauglichCount}</strong></div>
+      `;
+    }
+
+    function renderPlanung(planning) {
+      const tbody = document.getElementById("planungBody");
+      tbody.innerHTML = "";
+
+      planning.rows.forEach(r => {
+        const badge = (r.anwesend && !r.isTauglich)
+          ? ` <span class="badge-nachruecker">Nachrücker</span>`
+          : "";
+
+        tbody.innerHTML += `
+          <tr>
+            <td><input type="checkbox" class="check-big" ${r.anwesend ? "checked" : ""} onchange="toggleAnwesend('${r.id}', this.checked)" /></td>
+            <td>${escapeHtml(r.vorname)}</td>
+            <td>${escapeHtml(r.nachname)}</td>
+            <td>${escapeHtml(r.tauglichkeit)}${badge}</td>
+            <td>${escapeHtml(r.uebungStr)}</td>
+            <td>${r.tageSeitdem === null ? "" : escapeHtml(String(r.tageSeitdem))}</td>
+            <td>${r.rang === null ? "" : escapeHtml(String(r.rang))}</td>
+            <td>${escapeHtml(r.vorschlag)}</td>
+          </tr>
+        `;
+      });
+
+      const rollenBody = document.getElementById("rollenBody");
+      rollenBody.innerHTML = "";
+      planning.rollen.forEach(slot => {
+        rollenBody.innerHTML += `
+          <tr>
+            <td>${slot.prioritaet}</td>
+            <td>${escapeHtml(slot.funktion)}</td>
+            <td>${slot.platz}</td>
+            <td>${escapeHtml(slot.kollege)}</td>
+            <td>${escapeHtml(slot.letzteUebung)}</td>
+          </tr>
+        `;
+      });
+
+      const ks = planning.kurzstatus;
+      document.getElementById("kurzstatusBody").innerHTML = `
+        <tr><td>Anwesend</td><td>${ks.anwesend}</td></tr>
+        <tr><td>Anwesend &amp; tauglich</td><td>${ks.anwesendTauglich}</td></tr>
+        <tr><td>Anwesend nicht tauglich</td><td>${ks.anwesendNichtTauglich}</td></tr>
+        <tr class="${ks.offenePlaetze > 0 ? "status-warn" : ""}"><td>Noch unbesetzte Plätze</td><td>${ks.offenePlaetze}</td></tr>
+      `;
+    }
+
+    function renderStammdatenList() {
+      const listEl = document.getElementById("stammMemberList");
+      if (!listEl) return;
+      const query = String(document.getElementById("stammSearch")?.value || "").trim().toLowerCase();
+
+      const filtered = state.personen.filter(p => `${p.vorname} ${p.nachname}`.toLowerCase().includes(query));
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="sub">Keine passenden Geräteträger gefunden.</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `member-item ${p.id === state.selectedStammId ? "active" : ""}`;
+        const badgeText = p.stammdaten?.agtNr || p.stammdaten?.dienstgrad || "Details";
+        btn.innerHTML = `
+          <span><strong>${escapeHtml(p.nachname)}, ${escapeHtml(p.vorname)}</strong></span>
+          <span class="sub">${escapeHtml(badgeText)}</span>
+        `;
+        btn.onclick = () => {
+          state.selectedStammId = p.id;
+          renderStammdatenList();
+          renderStammdatenDetail();
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderStammdatenDetail() {
+      const titleEl = document.getElementById("stammSelectedTitle");
+      const formEl = document.getElementById("stammDetailForm");
+      if (!titleEl || !formEl) return;
+
+      const person = state.personen.find(p => p.id === state.selectedStammId) || state.personen[0] || null;
+      if (!person) {
+        state.selectedStammId = null;
+        document.getElementById("stammPersonId").value = "";
+        titleEl.textContent = "Kein Geräteträger vorhanden";
+        formEl.reset();
+        return;
+      }
+
+      state.selectedStammId = person.id;
+      const sd = normalizeStammdaten(person.stammdaten);
+      document.getElementById("stammPersonId").value = person.id;
+      titleEl.textContent = `${person.vorname} ${person.nachname}`;
+      document.getElementById("sDienstgrad").value = sd.dienstgrad;
+      document.getElementById("sAgtNr").value = sd.agtNr;
+      document.getElementById("sTelefon").value = sd.telefon;
+      document.getElementById("sArbeitgeber").value = sd.arbeitgeber;
+      document.getElementById("sNotiz").value = sd.notiz;
+    }
+
+    function saveStammdatenDetail(event) {
+      event.preventDefault();
+      if (!ensureUnlocked()) return;
+      const id = document.getElementById("stammPersonId").value;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+
+      person.stammdaten = normalizeStammdaten({
+        dienstgrad: document.getElementById("sDienstgrad").value,
+        agtNr: document.getElementById("sAgtNr").value,
+        telefon: document.getElementById("sTelefon").value,
+        arbeitgeber: document.getElementById("sArbeitgeber").value,
+        notiz: document.getElementById("sNotiz").value
+      });
+
+      saveState();
+      renderStammdatenList();
+      showToast(`Stammdaten für ${person.vorname} ${person.nachname} gespeichert.`);
+    }
+
+    function deleteSelectedFromStamm() {
+      if (!ensureUnlocked()) return;
+      const id = document.getElementById("stammPersonId").value;
+      if (id) deletePerson(id);
+    }
+
+    function renderBackupInfo() {
+      const el = document.getElementById("backupInfo");
+      if (!state.stornoBackup) {
+        el.textContent = "Storno-Backup: Noch keine Sicherung vorhanden.";
+        return;
+      }
+      el.textContent = `Storno-Backup: Stand vom ${state.stornoBackup.timestamp} (${state.stornoBackup.entries.length} Personen gesichert).`;
+    }
+
+    function switchTab(tabName, skipGuard) {
+      const isPrivateTab = ["tauglichkeit", "stammdaten", "daten"].includes(tabName);
+      if (isPrivateTab && !skipGuard && !state.unlocked) {
+        if (!ensureUnlocked()) return;
+      }
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+      renderAll();
+    }
+
+    function handlePersonSubmit(event) {
+      event.preventDefault();
+      if (!ensureUnlocked()) return;
+
+      const editId = document.getElementById("editId").value;
+      const vorname = document.getElementById("fVorname").value.trim();
+      const nachname = document.getElementById("fNachname").value.trim();
+      const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
+      const g263 = document.getElementById("fG263").value.trim();
+      const fwdv7 = document.getElementById("fFwdv7").value.trim();
+      const strecke = document.getElementById("fStrecke").value.trim();
+      const uebung = document.getElementById("fUebung").value.trim();
+
+      const dateFields = [
+        ["G26.3", g263],
+        ["Unterweisung FwDV 7", fwdv7],
+        ["Atemschutzstrecke", strecke],
+        ["Einsatzübung / EINSATZ", uebung]
+      ];
+      for (const [label, val] of dateFields) {
+        if (val && !parseGermanDate(val)) {
+          showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
+          return;
+        }
+      }
+
+      if (editId) {
+        const idx = state.personen.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
+          showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
+        }
+      } else {
+        const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        state.personen.push({
+          id: newId,
+          vorname,
+          nachname,
+          intervall,
+          g263,
+          fwdv7,
+          strecke,
+          uebung,
+          anwesend: false,
+          stammdaten: normalizeStammdaten({})
+        });
+        state.selectedStammId = newId;
+        showToast(`${vorname} ${nachname} hinzugefügt.`);
+      }
+
+      saveState();
+      resetPersonForm();
+      renderAll();
+    }
+
+    function editPerson(id) {
+      if (!ensureUnlocked()) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      document.getElementById("editId").value = person.id;
+      document.getElementById("fVorname").value = person.vorname;
+      document.getElementById("fNachname").value = person.nachname;
+      document.getElementById("fIntervall").value = person.intervall;
+      document.getElementById("fG263").value = person.g263;
+      document.getElementById("fFwdv7").value = person.fwdv7;
+      document.getElementById("fStrecke").value = person.strecke;
+      document.getElementById("fUebung").value = person.uebung;
+      document.getElementById("savePersonBtn").textContent = "Änderungen speichern";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deletePerson(id) {
+      if (!ensureUnlocked()) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      if (!confirm(`${person.vorname} ${person.nachname} wirklich aus der Liste entfernen?`)) return;
+      state.personen = state.personen.filter(p => p.id !== id);
+      if (state.selectedStammId === id) {
+        state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+      }
+      saveState();
+      renderAll();
+      showToast("Geräteträger entfernt.");
+    }
+
+    function resetPersonForm() {
+      document.getElementById("personForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("fIntervall").value = 3;
+      document.getElementById("savePersonBtn").textContent = "Person speichern";
+    }
+
+    function toggleAnwesend(id, checked) {
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      person.anwesend = Boolean(checked);
+      localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+      renderAll();
+    }
+
+    function triggerJSONDownload(payload, suffix) {
+      const now = new Date();
+      const stamp = formatFileStamp(now);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsliste_${suffix}_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function formatFileStamp(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
+    }
+
+    function startUebung() {
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const count = evaluated.filter(p => p.anwesend).length;
+
+      if (count === 0) {
+        alert("Bitte zuerst mindestens einen Kollegen als anwesend markieren.");
+        return;
+      }
+
+      if (!confirm(`${count} Kollegen abschließen? Vorher wird eine Sicherungskopie erstellt. Übungsdatum und FwDV-7-Unterweisung werden auf heute gesetzt.`)) {
+        return;
+      }
+
+      triggerJSONDownload({
+        exportedAt: new Date().toISOString(),
+        reason: "vor-Uebungsstart",
+        personen: state.personen,
+        stornoBackup: state.stornoBackup
+      }, "vor-Uebungsstart");
+
+      const now = new Date();
+      state.stornoBackup = {
+        timestamp: `${formatGermanDate(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
+        source: "Übung starten",
+        entries: state.personen.map((p, idx) => ({
+          zeile: idx + 1,
+          vorname: String(p.vorname || "").trim(),
+          nachname: String(p.nachname || "").trim(),
+          gesicherteUebung: String(p.uebung || "").trim(),
+          gesicherteFwdv7: String(p.fwdv7 || "").trim()
+        }))
+      };
+
+      const todayStr = formatGermanDate
