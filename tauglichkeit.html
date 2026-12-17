@@ -529,6 +529,52 @@
       color: var(--muted);
     }
 
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .board-item {
+      border: 1px solid var(--line);
+      background: var(--soft-bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .board-item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .board-item-text {
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+
+    .board-item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .board-editor {
+      display: none;
+      border-top: 1px dashed var(--line);
+      padding-top: 14px;
+      margin-top: 10px;
+    }
+
+    body.is-unlocked .board-editor {
+      display: block;
+    }
+
     .toast {
       position: fixed;
       right: 16px;
@@ -707,6 +753,49 @@
             </thead>
             <tbody id="faelligBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="card" id="antretenBoardCard">
+        <div class="table-head-bar">
+          <div>
+            <h2 style="margin-bottom: 2px;">Antreten, Verein &amp; aktuelle Hinweise</h2>
+            <div class="sub">Für alle beim Antreten sichtbar – Hinzufügen/Ändern nur nach PIN-Freigabe.</div>
+          </div>
+          <button type="button" class="btn-sm" id="btnUnlockBoard">🔓 Zum Bearbeiten entsperren</button>
+        </div>
+
+        <div id="boardList" class="board-list"></div>
+
+        <div class="board-editor">
+          <h3 style="margin: 0 0 8px;">Neuen Punkt fürs Antreten eintragen</h3>
+          <p class="hint" style="margin-bottom: 10px;">
+            Tipp: Am Handy/Tablet einfach per Tastatur-Mikrofon einsprechen und mit <strong>„Text bereinigen“</strong> von Füllwörtern bereinigen.
+          </p>
+          <form id="boardForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="bCategory">Bereich / Thema</label>
+                <select id="bCategory" name="bCategory">
+                  <option value="Übung &amp; Technik">Übung &amp; Technik</option>
+                  <option value="Verein &amp; Termine">Verein &amp; Termine</option>
+                  <option value="Aktuelles / Vorschrift">Aktuelles / Vorschrift</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bTitle">Stichwort / Titel</label>
+                <input type="text" id="bTitle" name="bTitle" placeholder="z. B. Gerätewartung / Ausflug / Hinweis" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="bText">Durchsage / Notiz zum Vorlesen</label>
+              <textarea id="bText" name="bText" placeholder="Kurz und klar notieren oder per Mikrofon einsprechen..."></textarea>
+            </div>
+            <div class="toolbar" style="margin-bottom: 0;">
+              <button type="submit" class="btn-success">Punkt hinzufügen</button>
+              <button type="button" id="btnCleanBoardText">✨ Text bereinigen</button>
+            </div>
+          </form>
         </div>
       </div>
     </section>
@@ -940,7 +1029,8 @@
       PERSONEN: "ff_krugzell_personen_v1",
       STORNO_BACKUP: "ff_krugzell_storno_v1",
       THEME_MODE: "ff_krugzell_theme_mode_v1",
-      SORT_MODE: "ff_krugzell_sort_mode_v1"
+      SORT_MODE: "ff_krugzell_sort_mode_v1",
+      BOARD_NOTES: "ff_krugzell_board_notes_v1"
     };
 
     const ROLLEN_PLAN = [
@@ -955,6 +1045,7 @@
 
     let state = {
       personen: [],
+      boardNotes: [],
       stornoBackup: null,
       themeMode: "auto",
       sortMode: "name_asc",
@@ -1005,19 +1096,23 @@
     function updateLockUI() {
       const badge = document.getElementById("lockBadge");
       const btn = document.getElementById("lockToggleBtn");
+      const boardBtn = document.getElementById("btnUnlockBoard");
       document.body.classList.toggle("is-unlocked", state.unlocked);
 
       if (state.unlocked) {
         badge.textContent = "🔓 Privatbereich offen";
         badge.classList.add("unlocked");
         btn.textContent = "Sperren";
+        if (boardBtn) boardBtn.textContent = "🔒 Bearbeiten aktiv";
         renderStammdatenList();
         renderStammdatenDetail();
       } else {
         badge.textContent = "🔒 Privatbereich gesperrt";
         badge.classList.remove("unlocked");
         btn.textContent = "Privatbereich / PIN";
+        if (boardBtn) boardBtn.textContent = "🔓 Zum Bearbeiten entsperren";
       }
+      renderBoardNotes();
     }
 
     function getTodayDate() {
@@ -1102,6 +1197,19 @@
           funktion: String(item?.funktion || "").trim()
         }))
         .filter(item => item.datum || item.funktion);
+    }
+
+    function normalizeBoardNotes(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .map((n, idx) => ({
+          id: String(n?.id || ("note_" + idx + "_" + Date.now())),
+          category: String(n?.category || "Übung & Technik").trim(),
+          title: String(n?.title || "").trim(),
+          text: String(n?.text || "").trim(),
+          createdAt: String(n?.createdAt || "").trim()
+        }))
+        .filter(n => n.title || n.text);
     }
 
     function getHistorySummary(historie) {
@@ -1225,6 +1333,7 @@
       });
 
       const anwesende = rows.filter(r => r.anwesend);
+      // Übungsleitung wird von allen Trupp-Rollen und der Trupp-Auswahl strikt ausgenommen
       const truppenKandidaten = anwesende.filter(r => !r.isLeitung);
 
       const orderedKandidaten = [...truppenKandidaten].sort((a, b) => {
@@ -1239,7 +1348,7 @@
       const usedIds = new Set();
       const rollen = ROLLEN_PLAN.map((slot, slotIdx) => {
         const rang = slotIdx + 1;
-        const candidates = orderedKandidaten.filter(p => !usedIds.has(p.id));
+        const candidates = orderedKandidaten.filter(p => !usedIds.has(p.id) && !p.isLeitung);
         if (candidates.length === 0) {
           return { ...slot, rang, kollege: "–", letzteUebung: "", assignedPerson: null };
         }
@@ -1349,6 +1458,7 @@
         uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
       }));
       localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(compactPersonen));
+      localStorage.setItem(STORAGE_KEYS.BOARD_NOTES, JSON.stringify(normalizeBoardNotes(state.boardNotes)));
       if (state.stornoBackup) {
         localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
       } else {
@@ -1373,6 +1483,7 @@
           body: JSON.stringify({
             action: "SYNC_ALL",
             personen: state.personen,
+            boardNotes: state.boardNotes,
             stornoBackup: state.stornoBackup
           })
         });
@@ -1414,6 +1525,10 @@
               uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
             }));
 
+          if (Array.isArray(data.boardNotes)) {
+            state.boardNotes = normalizeBoardNotes(data.boardNotes);
+            localStorage.setItem(STORAGE_KEYS.BOARD_NOTES, JSON.stringify(state.boardNotes));
+          }
           if (data.stornoBackup) {
             state.stornoBackup = data.stornoBackup;
           }
@@ -1445,6 +1560,15 @@
         state.sortMode = savedSort;
         const sortSelect = document.getElementById("sortSelect");
         if (sortSelect) sortSelect.value = savedSort;
+      }
+
+      const savedBoard = localStorage.getItem(STORAGE_KEYS.BOARD_NOTES);
+      if (savedBoard) {
+        try {
+          state.boardNotes = normalizeBoardNotes(JSON.parse(savedBoard));
+        } catch (e) {
+          state.boardNotes = [];
+        }
       }
 
       const savedPersonen = localStorage.getItem(STORAGE_KEYS.PERSONEN);
@@ -1497,6 +1621,43 @@
       renderOverview(evaluated);
       updateLockUI();
       renderBackupInfo();
+    }
+
+    function renderBoardNotes() {
+      const listEl = document.getElementById("boardList");
+      if (!listEl) return;
+
+      if (!state.boardNotes || state.boardNotes.length === 0) {
+        listEl.innerHTML = `<div class="sub">Aktuell sind keine Punkte zum Vorlesen hinterlegt.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.boardNotes.map(n => `
+        <div class="board-item">
+          <div>
+            <div class="board-item-title">
+              <span class="pill-tag badge-leitung" style="margin-left:0;margin-right:6px;">${escapeHtml(n.category)}</span>
+              ${escapeHtml(n.title || "Hinweis")}
+            </div>
+            <div class="board-item-text">${escapeHtml(n.text)}</div>
+            ${n.createdAt ? `<div class="board-item-meta">Stand: ${escapeHtml(n.createdAt)}</div>` : ""}
+          </div>
+          ${state.unlocked
+            ? `<button type="button" class="btn-sm" data-board-delete="${escapeHtml(n.id)}">Löschen</button>`
+            : ""}
+        </div>
+      `).join("");
+    }
+
+    function cleanSpokenText(rawText) {
+      let t = String(rawText || "").trim();
+      if (!t) return "";
+      t = t.replace(/\b(ähm+|äh+|hm+|also|quasi|irgendwie|halt|mal|sozusagen|eigentlich)\b/gi, " ");
+      t = t.replace(/\s+([,.;!?])/g, "$1");
+      t = t.replace(/\s{2,}/g, " ").trim();
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+      if (!/[.!?]$/.test(t)) t += ".";
+      return t;
     }
 
     function renderFaelligUebersicht(evaluated) {
@@ -1621,7 +1782,7 @@
         if (mobileEl) mobileEl.innerHTML = `<div class="sub">Noch keine Daten geladen – bitte oben auf „↻ Aus Google Sheet laden“ klicken.</div>`;
       } else {
         planning.rows.forEach(r => {
-          const nachrueckerTag = (r.anwesend && !r.isTauglich)
+          const nachrueckerTag = (r.anwesend && !r.isTauglich && !r.isLeitung)
             ? `<span class="pill-tag badge-nachruecker">Nachrücker</span>`
             : "";
           const leitungTag = r.isLeitung
@@ -1919,7 +2080,7 @@
           const hist = normalizeHistorie(p.uebungsHistorie);
           hist.push({
             datum: todayStr,
-            funktion: roleById.get(p.id) || "Übung"
+            funktion: roleById.get(p.id) || (p.stammdaten?.uebungsleitung ? "Übungsleitung" : "Übung")
           });
           p.uebungsHistorie = hist;
           if (resetAttendance) p.anwesend = false;
@@ -2218,6 +2379,59 @@
         renderAll();
       });
 
+      document.getElementById("btnUnlockBoard").addEventListener("click", () => {
+        if (!state.unlocked) openPinModal("planung");
+      });
+
+      document.getElementById("btnCleanBoardText").addEventListener("click", () => {
+        const txtEl = document.getElementById("bText");
+        const titleEl = document.getElementById("bTitle");
+        const cleanedText = cleanSpokenText(txtEl.value);
+        const cleanedTitle = titleEl.value.trim() ? cleanSpokenText(titleEl.value).replace(/\.$/, "") : "";
+        if (!cleanedText && !cleanedTitle) {
+          showToast("Bitte zuerst Text eingeben oder einsprechen.");
+          return;
+        }
+        if (cleanedText) txtEl.value = cleanedText;
+        if (cleanedTitle) titleEl.value = cleanedTitle;
+        showToast("Text bereinigt.");
+      });
+
+      document.getElementById("boardForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!ensureUnlocked("planung")) return;
+        const category = document.getElementById("bCategory").value;
+        const title = document.getElementById("bTitle").value.trim();
+        const text = document.getElementById("bText").value.trim();
+        if (!title && !text) {
+          showToast("Bitte Titel oder Text angeben.");
+          return;
+        }
+        state.boardNotes.push({
+          id: "note_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          category,
+          title,
+          text,
+          createdAt: formatGermanDate(getTodayDate())
+        });
+        document.getElementById("bTitle").value = "";
+        document.getElementById("bText").value = "";
+        saveState();
+        renderBoardNotes();
+        showToast("Punkt für das Antreten gespeichert.");
+      });
+
+      document.getElementById("boardList").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-board-delete]");
+        if (!btn) return;
+        if (!ensureUnlocked("planung")) return;
+        const noteId = btn.dataset.boardDelete;
+        state.boardNotes = state.boardNotes.filter(n => n.id !== noteId);
+        saveState();
+        renderBoardNotes();
+        showToast("Punkt entfernt.");
+      });
+
       if (systemDarkQuery && typeof systemDarkQuery.addEventListener === "function") {
         systemDarkQuery.addEventListener("change", () => {
           if (state.themeMode === "auto") {
@@ -2437,6 +2651,7 @@
         triggerJSONDownload({
           exportedAt: new Date().toISOString(),
           personen: state.personen,
+          boardNotes: state.boardNotes,
           stornoBackup: state.stornoBackup
         }, "Komplettsicherung");
         showToast("JSON-Komplettsicherung heruntergeladen.");
@@ -2457,6 +2672,9 @@
                 stammdaten: normalizeStammdaten(p.stammdaten),
                 uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
               }));
+            if (Array.isArray(data.boardNotes)) {
+              state.boardNotes = normalizeBoardNotes(data.boardNotes);
+            }
             state.stornoBackup = data.stornoBackup || null;
             state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
             saveState();
