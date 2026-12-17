@@ -529,52 +529,6 @@
       color: var(--muted);
     }
 
-    .board-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .board-item {
-      border: 1px solid var(--line);
-      background: var(--soft-bg);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .board-item-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-      margin-bottom: 2px;
-    }
-
-    .board-item-text {
-      font-size: 0.9rem;
-      white-space: pre-line;
-    }
-
-    .board-item-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .board-editor {
-      display: none;
-      border-top: 1px dashed var(--line);
-      padding-top: 14px;
-      margin-top: 10px;
-    }
-
-    body.is-unlocked .board-editor {
-      display: block;
-    }
-
     .toast {
       position: fixed;
       right: 16px;
@@ -755,49 +709,6 @@
           </table>
         </div>
       </div>
-
-      <div class="card" id="antretenBoardCard">
-        <div class="table-head-bar">
-          <div>
-            <h2 style="margin-bottom: 2px;">Antreten, Verein &amp; aktuelle Hinweise</h2>
-            <div class="sub">Für alle beim Antreten sichtbar – Hinzufügen/Ändern nur nach PIN-Freigabe.</div>
-          </div>
-          <button type="button" class="btn-sm" id="btnUnlockBoard">🔓 Zum Bearbeiten entsperren</button>
-        </div>
-
-        <div id="boardList" class="board-list"></div>
-
-        <div class="board-editor">
-          <h3 style="margin: 0 0 8px;">Neuen Punkt fürs Antreten eintragen</h3>
-          <p class="hint" style="margin-bottom: 10px;">
-            Tipp: Am Handy/Tablet einfach per Tastatur-Mikrofon einsprechen und mit <strong>„Text bereinigen“</strong> von Füllwörtern bereinigen.
-          </p>
-          <form id="boardForm">
-            <div class="form-grid">
-              <div class="field">
-                <label for="bCategory">Bereich / Thema</label>
-                <select id="bCategory" name="bCategory">
-                  <option value="Übung &amp; Technik">Übung &amp; Technik</option>
-                  <option value="Verein &amp; Termine">Verein &amp; Termine</option>
-                  <option value="Aktuelles / Vorschrift">Aktuelles / Vorschrift</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="bTitle">Stichwort / Titel</label>
-                <input type="text" id="bTitle" name="bTitle" placeholder="z. B. Gerätewartung / Ausflug / Hinweis" />
-              </div>
-            </div>
-            <div class="field" style="margin-bottom: 10px;">
-              <label for="bText">Durchsage / Notiz zum Vorlesen</label>
-              <textarea id="bText" name="bText" placeholder="Kurz und klar notieren oder per Mikrofon einsprechen..."></textarea>
-            </div>
-            <div class="toolbar" style="margin-bottom: 0;">
-              <button type="submit" class="btn-success">Punkt hinzufügen</button>
-              <button type="button" id="btnCleanBoardText">✨ Text bereinigen</button>
-            </div>
-          </form>
-        </div>
-      </div>
     </section>
 
     <section id="panel-tauglichkeit" class="panel">
@@ -815,4 +726,1773 @@
             </div>
             <div class="field">
               <label for="fNachname">Nachname *</label>
-              <input type="text" id="fNachname" name="fNachname" required placeholder="z. B.
+              <input type="text" id="fNachname" name="fNachname" required placeholder="z. B. Huber" />
+            </div>
+            <div class="field">
+              <label for="fIntervall">Intervall G26.3 (Jahre) *</label>
+              <input type="number" id="fIntervall" name="fIntervall" min="1" max="10" step="1" value="3" required />
+            </div>
+            <div class="field">
+              <label for="fG263">G26.3 (TT.MM.JJJJ)</label>
+              <input type="text" id="fG263" name="fG263" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fFwdv7">Unterweisung FwDV 7</label>
+              <input type="text" id="fFwdv7" name="fFwdv7" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fStrecke">Atemschutzstrecke</label>
+              <input type="text" id="fStrecke" name="fStrecke" placeholder="TT.MM.JJJJ" />
+            </div>
+            <div class="field">
+              <label for="fUebung">Einsatzübung / EINSATZ</label>
+              <input type="text" id="fUebung" name="fUebung" placeholder="TT.MM.JJJJ" />
+            </div>
+          </div>
+          <div class="toolbar" style="margin-bottom: 0;">
+            <button type="submit" class="btn-primary" id="savePersonBtn">Person speichern</button>
+            <button type="button" id="btnResetForm">Formular leeren</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Tauglichkeitsliste</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vorname</th>
+                <th>Nachname</th>
+                <th>Tauglichkeit</th>
+                <th>Begründung</th>
+                <th>Intervall</th>
+                <th>G26.3</th>
+                <th>Nächster Termin</th>
+                <th>Unterweisung nach FwDV 7</th>
+                <th>Atemschutzstrecke</th>
+                <th>Einsatzübung oder EINSATZ</th>
+                <th>Aktionen</th>
+              </tr>
+            </thead>
+            <tbody id="tauglichkeitBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tauglichkeitsübersicht</h2>
+        <div class="overview-box">
+          <table class="overview-table">
+            <thead>
+              <tr>
+                <th>Tauglichkeit</th>
+                <th>Anzahl</th>
+              </tr>
+            </thead>
+            <tbody id="overviewBody"></tbody>
+          </table>
+          <svg id="pieChart" width="220" height="220" viewBox="-110 -110 220 220" aria-label="Kreisdiagramm Tauglichkeitsübersicht"></svg>
+          <div id="pieLegend" class="sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-stammdaten" class="panel">
+      <div class="card">
+        <h2>Geräteträger</h2>
+        <p class="hint">
+          Details pro Kamerad (inkl. <strong>Geburtsdatum</strong> für die automatische 1-Jahres-Regel bei der G26.3 ab 50 Jahren), <strong>Übungsleitung</strong> und <strong>Übungshistorie</strong>.
+        </p>
+
+        <div class="stammdaten-layout">
+          <div>
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="stammSearch">Geräteträger suchen</label>
+              <input type="text" id="stammSearch" name="stammSearch" placeholder="Name filtern..." />
+            </div>
+            <div id="stammMemberList" class="member-list"></div>
+          </div>
+
+          <div>
+            <form id="stammDetailForm">
+              <h3 id="stammSelectedTitle" style="margin-top: 0;">Geräteträger auswählen</h3>
+              <input type="hidden" id="stammPersonId" name="stammPersonId" />
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sGeburtsdatum">Geburtsdatum (TT.MM.JJJJ)</label>
+                  <input type="text" id="sGeburtsdatum" name="sGeburtsdatum" placeholder="z. B. 15.04.1975" />
+                  <span id="sAlterHinweis" class="sub"></span>
+                </div>
+                <div class="field">
+                  <label for="sDienstgrad">Dienstgrad / Funktion</label>
+                  <input type="text" id="sDienstgrad" name="sDienstgrad" placeholder="z. B. Feuerwehrmann, Gruppenführer" />
+                </div>
+                <div class="field">
+                  <label for="sAgtNr">PA / Maske / Gerät-Nr.</label>
+                  <input type="text" id="sAgtNr" name="sAgtNr" placeholder="z. B. PA-04 / Maske M" />
+                </div>
+                <div class="field">
+                  <label for="sTelefon">Telefon / Erreichbarkeit</label>
+                  <input type="tel" id="sTelefon" name="sTelefon" placeholder="z. B. 0151..." />
+                </div>
+                <div class="field">
+                  <label for="sArbeitgeber">Arbeitgeber / Hinweis</label>
+                  <input type="text" id="sArbeitgeber" name="sArbeitgeber" placeholder="z. B. Schichtdienst / Pendler" />
+                </div>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label class="check-row">
+                  <input type="checkbox" id="sUebungsleitung" name="sUebungsleitung" class="check-big" />
+                  <span>
+                    Übungsleitung / aus Trupp-Auswahl ausnehmen
+                    <span class="sub" style="display:block;font-weight:400;">Zählt bei Anwesenheit und Übungsabschluss ganz normal mit, wird aber nicht in Angriffstrupp, Wassertrupp, Melder oder Schlauchtrupp eingeteilt.</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="field" style="margin-bottom: 12px;">
+                <label for="sNotiz">Persönliche Notizen / Nachpflege</label>
+                <textarea id="sNotiz" name="sNotiz" placeholder="Zusätzliche Infos, Termine oder Besonderheiten..."></textarea>
+              </div>
+
+              <div class="toolbar" style="margin-bottom: 0;">
+                <button type="submit" class="btn-success">Speichern</button>
+                <button type="button" class="btn-danger" id="btnDeleteStamm">Geräteträger entfernen</button>
+              </div>
+            </form>
+
+            <div class="history-box">
+              <h3 style="margin: 0 0 6px;">Gespeicherte Übungshistorie</h3>
+              <ul id="stammHistoryList" class="history-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-daten" class="panel">
+      <div class="card">
+        <h2>Nachweisblatt Atemschutz &amp; Google Sheet</h2>
+        <p class="hint">
+          Nachweisblatt ohne private Zusatzfelder ausgeben oder Daten mit dem Google Sheet abgleichen.
+        </p>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" id="btnExportNachweisPdf">Nachweisblatt Atemschutz (Druck / PDF)</button>
+          <button type="button" class="btn-primary" id="btnExportNachweisCsv">Tauglichkeitsnachweis (CSV)</button>
+          <button type="button" class="btn-success" id="btnSyncNow">Jetzt ins Google Sheet speichern</button>
+          <button type="button" id="btnReloadSheet2">Aus Google Sheet neu laden</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>CSV-Import &amp; -Export (Trennzeichen „;“, TT.MM.JJJJ, UTF-8)</h2>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" id="btnExportCsv">CSV exportieren</button>
+          <label class="btn-like" for="csvFileInput">
+            CSV importieren
+            <input type="file" id="csvFileInput" name="csvFileInput" accept=".csv,text/csv" style="display:none" />
+          </label>
+          <button type="button" id="btnLoadSamples">5 Beispielpersonen laden</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>JSON-Komplettsicherung &amp; Storno-Stand</h2>
+        <div class="toolbar">
+          <button type="button" class="btn-primary" id="btnDownloadJson">JSON-Komplettsicherung herunterladen</button>
+          <label class="btn-like" for="jsonFileInput">
+            JSON-Sicherung wiederherstellen
+            <input type="file" id="jsonFileInput" name="jsonFileInput" accept=".json,application/json" style="display:none" />
+          </label>
+        </div>
+        <div id="backupInfo" class="sub">Storno-Backup: Noch keine Sicherung vorhanden.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-box">
+      <h3 id="pinModalTitle">Privatbereich entsperren</h3>
+      <p class="hint" style="margin-bottom: 10px;">Bitte PIN eingeben, um geschützte Bereiche und Bearbeitungen freizuschalten.</p>
+      <form id="pinForm">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="pinInput">PIN</label>
+          <input type="password" id="pinInput" name="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••" required />
+        </div>
+        <div class="toolbar" style="margin-bottom: 0; justify-content: flex-end;">
+          <button type="button" id="btnPinCancel">Abbrechen</button>
+          <button type="submit" class="btn-primary">Entsperren</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfp3G7iCoc2ypq1l8l1dz6tkC4SPwhbDchK7MSbly8QNG2lvH1NU754ClwPnfWbXy_/exec";
+    const ADMIN_PIN = "1873";
+
+    const STORAGE_KEYS = {
+      PERSONEN: "ff_krugzell_personen_v1",
+      STORNO_BACKUP: "ff_krugzell_storno_v1",
+      THEME_MODE: "ff_krugzell_theme_mode_v1",
+      SORT_MODE: "ff_krugzell_sort_mode_v1"
+    };
+
+    const ROLLEN_PLAN = [
+      { rang: 1, prioritaet: 1, funktion: "Angriffstruppführer", platz: 1 },
+      { rang: 2, prioritaet: 1, funktion: "Angriffstruppmann", platz: 2 },
+      { rang: 3, prioritaet: 2, funktion: "Wassertruppführer", platz: 1 },
+      { rang: 4, prioritaet: 2, funktion: "Wassertruppmann", platz: 2 },
+      { rang: 5, prioritaet: 3, funktion: "Melder / ASÜ", platz: 1 },
+      { rang: 6, prioritaet: 4, funktion: "Schlauchtruppführer", platz: 1 },
+      { rang: 7, prioritaet: 4, funktion: "Schlauchtruppmann", platz: 2 }
+    ];
+
+    let state = {
+      personen: [],
+      stornoBackup: null,
+      themeMode: "auto",
+      sortMode: "name_asc",
+      unlocked: false,
+      selectedStammId: null,
+      pendingTabAfterUnlock: null
+    };
+
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function resolveTheme(mode) {
+      if (mode === "dark" || mode === "light") return mode;
+      return systemDarkQuery.matches ? "dark" : "light";
+    }
+
+    function applyTheme(mode, persist) {
+      state.themeMode = ["auto", "light", "dark"].includes(mode) ? mode : "auto";
+      if (persist) {
+        localStorage.setItem(STORAGE_KEYS.THEME_MODE, state.themeMode);
+      }
+      document.documentElement.setAttribute("data-theme", resolveTheme(state.themeMode));
+      const selectEl = document.getElementById("themeSelect");
+      if (selectEl && selectEl.value !== state.themeMode) {
+        selectEl.value = state.themeMode;
+      }
+    }
+
+    function openPinModal(targetTab) {
+      state.pendingTabAfterUnlock = targetTab || null;
+      const modal = document.getElementById("pinModal");
+      const input = document.getElementById("pinInput");
+      input.value = "";
+      modal.classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+      state.pendingTabAfterUnlock = null;
+    }
+
+    function ensureUnlocked(targetTab) {
+      if (state.unlocked) return true;
+      openPinModal(targetTab);
+      return false;
+    }
+
+    function updateLockUI() {
+      const badge = document.getElementById("lockBadge");
+      const btn = document.getElementById("lockToggleBtn");
+      document.body.classList.toggle("is-unlocked", state.unlocked);
+
+      if (state.unlocked) {
+        badge.textContent = "🔓 Privatbereich offen";
+        badge.classList.add("unlocked");
+        btn.textContent = "Sperren";
+        renderStammdatenList();
+        renderStammdatenDetail();
+      } else {
+        badge.textContent = "🔒 Privatbereich gesperrt";
+        badge.classList.remove("unlocked");
+        btn.textContent = "Privatbereich / PIN";
+      }
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function parseGermanDate(str) {
+      if (!str || typeof str !== "string") return null;
+      const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(str.trim());
+      if (!match) return null;
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      const year = Number(match[3]);
+      if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+      const d = new Date(year, month - 1, day);
+      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+      return d;
+    }
+
+    function formatGermanDate(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return "";
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function calculateAge(birthDate, today) {
+      if (!(birthDate instanceof Date) || isNaN(birthDate.getTime())) return null;
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    function addYears(dateObj, years) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      const y = Number(years) || 0;
+      const targetYear = dateObj.getFullYear() + y;
+      const targetMonth = dateObj.getMonth();
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(dateObj.getDate(), lastDay));
+    }
+
+    function addDays(dateObj, days) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
+      return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + Number(days));
+    }
+
+    function diffDays(laterDate, earlierDate) {
+      const msPerDay = 86400000;
+      const utcLater = Date.UTC(laterDate.getFullYear(), laterDate.getMonth(), laterDate.getDate());
+      const utcEarlier = Date.UTC(earlierDate.getFullYear(), earlierDate.getMonth(), earlierDate.getDate());
+      return Math.round((utcLater - utcEarlier) / msPerDay);
+    }
+
+    function makeNameKey(vorname, nachname) {
+      return `${String(vorname || "").trim().toLowerCase()}|${String(nachname || "").trim().toLowerCase()}`;
+    }
+
+    function normalizeStammdaten(raw) {
+      const s = raw && typeof raw === "object" ? raw : {};
+      return {
+        dienstgrad: String(s.dienstgrad || "").trim(),
+        agtNr: String(s.agtNr || "").trim(),
+        telefon: String(s.telefon || "").trim(),
+        arbeitgeber: String(s.arbeitgeber || "").trim(),
+        notiz: String(s.notiz || "").trim(),
+        geburtsdatum: String(s.geburtsdatum || "").trim(),
+        uebungsleitung: Boolean(s.uebungsleitung)
+      };
+    }
+
+    function normalizeHistorie(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .map(item => ({
+          datum: String(item?.datum || "").trim(),
+          funktion: String(item?.funktion || "").trim()
+        }))
+        .filter(item => item.datum || item.funktion);
+    }
+
+    function getHistorySummary(historie) {
+      const list = normalizeHistorie(historie);
+      if (list.length === 0) {
+        return { count: 0, lastFunktion: "–", summaryText: "0 Üb. · noch keine" };
+      }
+      const last = list[list.length - 1];
+      const lastFn = last.funktion || "Übung";
+      return {
+        count: list.length,
+        lastFunktion: lastFn,
+        summaryText: `${list.length} Üb. · zuletzt: ${lastFn}`
+      };
+    }
+
+    function countFunctionUses(historie, funktionName) {
+      return normalizeHistorie(historie).filter(h => h.funktion === funktionName).length;
+    }
+
+    function evaluatePerson(rawPerson, today) {
+      const pObj = rawPerson && typeof rawPerson === "object" ? rawPerson : {};
+      const vorname = String(pObj.vorname || "").trim();
+      const nachname = String(pObj.nachname || "").trim();
+      const sd = normalizeStammdaten(pObj.stammdaten);
+      const historie = normalizeHistorie(pObj.uebungsHistorie);
+      const birthDate = parseGermanDate(sd.geburtsdatum);
+      const alter = birthDate ? calculateAge(birthDate, today) : null;
+
+      const intervall = (alter !== null)
+        ? (alter >= 50 ? 1 : 3)
+        : (Number(pObj.intervall) || 3);
+
+      const g263Date = parseGermanDate(pObj.g263);
+      const fwdv7Date = parseGermanDate(pObj.fwdv7);
+      const streckeDate = parseGermanDate(pObj.strecke);
+      const uebungDate = parseGermanDate(pObj.uebung);
+
+      const naechsterTerminDate = g263Date ? addYears(g263Date, intervall) : null;
+
+      let begruendung = "";
+      if (!naechsterTerminDate) {
+        begruendung = "G26.3 fehlt";
+      } else if (naechsterTerminDate < today) {
+        begruendung = "G26.3 abgelaufen";
+      } else if (!fwdv7Date) {
+        begruendung = "FwDV 7 fehlt";
+      } else if (addDays(fwdv7Date, 365) < today) {
+        begruendung = "FwDV 7 abgelaufen";
+      } else if (!streckeDate) {
+        begruendung = "Atemschutzstrecke fehlt";
+      } else if (addDays(streckeDate, 365) < today) {
+        begruendung = "Atemschutzstrecke abgelaufen";
+      } else if (!uebungDate) {
+        begruendung = "Einsatzübung fehlt";
+      } else if (addDays(uebungDate, 365) < today) {
+        begruendung = "Einsatzübung abgelaufen";
+      }
+
+      const tauglich = begruendung === "";
+
+      const hinweise = [];
+      const checks = [
+        { label: "G26.3", dueDate: naechsterTerminDate, missing: !naechsterTerminDate },
+        { label: "FwDV 7", dueDate: fwdv7Date ? addDays(fwdv7Date, 365) : null, missing: !fwdv7Date },
+        { label: "Atemschutzstrecke", dueDate: streckeDate ? addDays(streckeDate, 365) : null, missing: !streckeDate },
+        { label: "Einsatzübung", dueDate: uebungDate ? addDays(uebungDate, 365) : null, missing: !uebungDate }
+      ];
+
+      checks.forEach(c => {
+        if (c.missing) {
+          hinweise.push({ text: `${c.label} fehlt`, urgent: true });
+        } else {
+          const daysLeft = diffDays(c.dueDate, today);
+          if (daysLeft < 0) {
+            hinweise.push({ text: `${c.label} abgelaufen (${formatGermanDate(c.dueDate)})`, urgent: true });
+          } else if (daysLeft <= 30) {
+            hinweise.push({ text: `${c.label} fällig in ${daysLeft} T. (${formatGermanDate(c.dueDate)})`, urgent: false });
+          }
+        }
+      });
+
+      return {
+        id: pObj.id || `${vorname}_${nachname}`,
+        vorname,
+        nachname,
+        alter,
+        intervall,
+        g263Str: g263Date ? formatGermanDate(g263Date) : String(pObj.g263 || "").trim(),
+        naechsterTerminStr: naechsterTerminDate ? formatGermanDate(naechsterTerminDate) : "",
+        fwdv7Str: fwdv7Date ? formatGermanDate(fwdv7Date) : String(pObj.fwdv7 || "").trim(),
+        streckeStr: streckeDate ? formatGermanDate(streckeDate) : String(pObj.strecke || "").trim(),
+        uebungStr: uebungDate ? formatGermanDate(uebungDate) : String(pObj.uebung || "").trim(),
+        uebungDate,
+        tageSeitdemImmer: uebungDate ? diffDays(today, uebungDate) : null,
+        tauglichkeit: tauglich ? "Tauglich" : "Nicht tauglich",
+        isTauglich: tauglich,
+        begruendung,
+        hinweise,
+        anwesend: Boolean(pObj.anwesend),
+        isLeitung: Boolean(sd.uebungsleitung),
+        stammdaten: sd,
+        uebungsHistorie: historie,
+        historySummary: getHistorySummary(historie)
+      };
+    }
+
+    function computePlanning(evaluatedList, today) {
+      const rows = evaluatedList.map((p, idx) => {
+        const tageSeitdem = p.anwesend
+          ? (p.uebungDate ? diffDays(today, p.uebungDate) : 100000)
+          : null;
+        return {
+          ...p,
+          sheetIndex: idx,
+          tageSeitdem,
+          rang: null,
+          zugewieseneFunktion: "",
+          vorschlag: ""
+        };
+      });
+
+      const anwesende = rows.filter(r => r.anwesend);
+      const truppenKandidaten = anwesende.filter(r => !r.isLeitung);
+
+      const orderedKandidaten = [...truppenKandidaten].sort((a, b) => {
+        if (a.isTauglich !== b.isTauglich) return a.isTauglich ? -1 : 1;
+        if (b.tageSeitdem !== a.tageSeitdem) return b.tageSeitdem - a.tageSeitdem;
+        if (a.historySummary.count !== b.historySummary.count) {
+          return a.historySummary.count - b.historySummary.count;
+        }
+        return a.sheetIndex - b.sheetIndex;
+      });
+
+      const usedIds = new Set();
+      const rollen = ROLLEN_PLAN.map((slot, slotIdx) => {
+        const rang = slotIdx + 1;
+        const candidates = orderedKandidaten.filter(p => !usedIds.has(p.id));
+        if (candidates.length === 0) {
+          return { ...slot, rang, kollege: "–", letzteUebung: "", assignedPerson: null };
+        }
+
+        candidates.sort((a, b) => {
+          if (a.isTauglich !== b.isTauglich) return a.isTauglich ? -1 : 1;
+          const fnA = countFunctionUses(a.uebungsHistorie, slot.funktion);
+          const fnB = countFunctionUses(b.uebungsHistorie, slot.funktion);
+          if (fnA !== fnB) return fnA - fnB;
+          if (b.tageSeitdem !== a.tageSeitdem) return b.tageSeitdem - a.tageSeitdem;
+          if (a.historySummary.count !== b.historySummary.count) {
+            return a.historySummary.count - b.historySummary.count;
+          }
+          return a.sheetIndex - b.sheetIndex;
+        });
+
+        const chosen = candidates[0];
+        usedIds.add(chosen.id);
+        chosen.rang = rang;
+        chosen.zugewieseneFunktion = slot.funktion;
+        chosen.vorschlag = chosen.isTauglich
+          ? slot.funktion
+          : `⚠ ${slot.funktion} – nicht tauglich`;
+
+        const fullName = `${chosen.vorname} ${chosen.nachname}`.trim();
+        return {
+          ...slot,
+          rang,
+          kollege: chosen.isTauglich ? fullName : `${fullName} ⚠ NICHT TAUGLICH`,
+          letzteUebung: chosen.uebungStr,
+          assignedPerson: chosen
+        };
+      });
+
+      let nextRang = rollen.length + 1;
+      orderedKandidaten.forEach(p => {
+        if (!usedIds.has(p.id)) {
+          p.rang = nextRang++;
+          p.zugewieseneFunktion = "Reserve";
+          p.vorschlag = p.isTauglich ? "Reserve" : "⚠ Reserve – nicht tauglich";
+        }
+      });
+
+      anwesende.forEach(p => {
+        if (p.isLeitung) {
+          p.rang = null;
+          p.zugewieseneFunktion = "Übungsleitung";
+          p.vorschlag = "Übungsleitung (kein Trupp)";
+        }
+      });
+
+      const sortedRows = [...rows].sort((a, b) => {
+        switch (state.sortMode) {
+          case "days_desc": {
+            const da = a.tageSeitdemImmer === null ? -1 : a.tageSeitdemImmer;
+            const db = b.tageSeitdemImmer === null ? -1 : b.tageSeitdemImmer;
+            if (db !== da) return db - da;
+            return a.nachname.localeCompare(b.nachname, "de");
+          }
+          case "days_asc": {
+            const da = a.tageSeitdemImmer === null ? 999999 : a.tageSeitdemImmer;
+            const db = b.tageSeitdemImmer === null ? 999999 : b.tageSeitdemImmer;
+            if (da !== db) return da - db;
+            return a.nachname.localeCompare(b.nachname, "de");
+          }
+          case "name_desc": {
+            const cmp = b.nachname.localeCompare(a.nachname, "de");
+            return cmp !== 0 ? cmp : b.vorname.localeCompare(a.vorname, "de");
+          }
+          case "sheet_order":
+            return a.sheetIndex - b.sheetIndex;
+          case "name_asc":
+          default: {
+            const cmp = a.nachname.localeCompare(b.nachname, "de");
+            return cmp !== 0 ? cmp : a.vorname.localeCompare(b.vorname, "de");
+          }
+        }
+      });
+
+      const anwesendCount = anwesende.length;
+      const anwesendTauglichCount = anwesende.filter(p => p.isTauglich).length;
+
+      return {
+        rows: sortedRows,
+        rollen,
+        kurzstatus: {
+          anwesend: anwesendCount,
+          anwesendTauglich: anwesendTauglichCount,
+          anwesendNichtTauglich: anwesendCount - anwesendTauglichCount,
+          offenePlaetze: Math.max(0, 7 - truppenKandidaten.length)
+        }
+      };
+    }
+
+    function saveState() {
+      const compactPersonen = state.personen.map(p => ({
+        id: p.id,
+        vorname: String(p.vorname || "").trim(),
+        nachname: String(p.nachname || "").trim(),
+        intervall: Number(p.intervall) || 3,
+        g263: String(p.g263 || "").trim(),
+        fwdv7: String(p.fwdv7 || "").trim(),
+        strecke: String(p.strecke || "").trim(),
+        uebung: String(p.uebung || "").trim(),
+        anwesend: Boolean(p.anwesend),
+        stammdaten: normalizeStammdaten(p.stammdaten),
+        uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
+      }));
+      localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(compactPersonen));
+      if (state.stornoBackup) {
+        localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.STORNO_BACKUP);
+      }
+      syncToGoogleSheet(false);
+    }
+
+    async function syncToGoogleSheet(showFeedback) {
+      const statusEl = document.getElementById("sheetSyncStatus");
+      if (!GOOGLE_SCRIPT_URL) {
+        statusEl.textContent = "Nur lokal";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Speichere ins Sheet...";
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "SYNC_ALL",
+            personen: state.personen,
+            stornoBackup: state.stornoBackup
+          })
+        });
+        statusEl.textContent = `Google Sheet synchronisiert (${state.personen.length} Personen)`;
+        if (showFeedback) showToast("Daten an Google Sheet gesendet.");
+      } catch (err) {
+        statusEl.textContent = "Sheet-Sync Fehler";
+        if (showFeedback) showToast("Fehler beim Sync: " + err.message);
+      }
+    }
+
+    async function loadFromGoogleSheet(showFeedback) {
+      const statusEl = document.getElementById("sheetSyncStatus");
+      if (!GOOGLE_SCRIPT_URL) return;
+
+      try {
+        statusEl.textContent = "Lade aus Google Sheet...";
+        const res = await fetch(GOOGLE_SCRIPT_URL, { redirect: "follow" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Apps Script meldete einen Fehler");
+        }
+        if (data && Array.isArray(data.personen)) {
+          const attendanceByKey = new Map();
+          state.personen.forEach(p => {
+            if (p) attendanceByKey.set(makeNameKey(p.vorname, p.nachname), Boolean(p.anwesend));
+          });
+
+          state.personen = data.personen
+            .filter(p => p && (p.vorname || p.nachname))
+            .map((p, idx) => ({
+              ...p,
+              id: p.id || `sheet_${idx + 1}`,
+              anwesend: attendanceByKey.get(makeNameKey(p.vorname, p.nachname)) || false,
+              stammdaten: normalizeStammdaten(p.stammdaten),
+              uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
+            }));
+
+          if (data.stornoBackup) {
+            state.stornoBackup = data.stornoBackup;
+          }
+          state.selectedStammId = state.personen[0]?.id || null;
+          localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+          if (state.stornoBackup) {
+            localStorage.setItem(STORAGE_KEYS.STORNO_BACKUP, JSON.stringify(state.stornoBackup));
+          }
+          const srcInfo = data.sourceSheet ? ` · ${data.sourceSheet}` : "";
+          statusEl.textContent = `Google Sheet verbunden (${state.personen.length} Personen${srcInfo})`;
+          renderAll();
+          if (showFeedback) showToast(`${state.personen.length} Personen aus Google Sheet geladen.`);
+        } else {
+          statusEl.textContent = "Antwort vom Sheet unerwartet";
+          if (showFeedback) showToast("Unerwartete Antwort vom Google Script.");
+        }
+      } catch (err) {
+        statusEl.textContent = `Sheet-Fehler: ${err.message}`;
+        if (showFeedback) showToast("Sheet-Abruf fehlgeschlagen: " + err.message);
+      }
+    }
+
+    function loadInitialState() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
+      applyTheme(savedTheme || "auto", false);
+
+      const savedSort = localStorage.getItem(STORAGE_KEYS.SORT_MODE);
+      if (savedSort) {
+        state.sortMode = savedSort;
+        const sortSelect = document.getElementById("sortSelect");
+        if (sortSelect) sortSelect.value = savedSort;
+      }
+
+      const savedPersonen = localStorage.getItem(STORAGE_KEYS.PERSONEN);
+      const savedBackup = localStorage.getItem(STORAGE_KEYS.STORNO_BACKUP);
+
+      if (savedPersonen) {
+        try {
+          const parsed = JSON.parse(savedPersonen);
+          if (Array.isArray(parsed)) {
+            state.personen = parsed
+              .filter(Boolean)
+              .map(p => ({
+                ...p,
+                stammdaten: normalizeStammdaten(p.stammdaten),
+                uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
+              }));
+          }
+        } catch (e) {
+          state.personen = [];
+        }
+      }
+
+      if (state.personen.length > 0 && !state.selectedStammId) {
+        state.selectedStammId = state.personen[0].id;
+      }
+
+      if (savedBackup) {
+        try {
+          state.stornoBackup = JSON.parse(savedBackup);
+        } catch (e) {
+          state.stornoBackup = null;
+        }
+      }
+    }
+
+    function renderAll() {
+      const today = getTodayDate();
+      document.getElementById("todayLabel").textContent = `Heute: ${formatGermanDate(today)}`;
+
+      if (state.selectedStammId && !state.personen.some(p => p.id === state.selectedStammId)) {
+        state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+      }
+
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const planning = computePlanning(evaluated, today);
+
+      renderPlanung(planning);
+      renderFaelligUebersicht(evaluated);
+      renderTauglichkeit(evaluated);
+      renderOverview(evaluated);
+      updateLockUI();
+      renderBackupInfo();
+    }
+
+    function renderFaelligUebersicht(evaluated) {
+      const tbody = document.getElementById("faelligBody");
+      tbody.innerHTML = "";
+
+      const relevant = evaluated.filter(p => !p.isTauglich || p.hinweise.length > 0);
+      if (relevant.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3">Aktuell sind keine Tauglichkeiten abgelaufen oder in den nächsten 30 Tagen fällig.</td></tr>`;
+        return;
+      }
+
+      relevant.forEach(p => {
+        const pills = p.hinweise.map(h =>
+          `<span class="due-pill ${h.urgent ? "" : "soon"}">${escapeHtml(h.text)}</span>`
+        ).join(" ");
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(p.vorname)} ${escapeHtml(p.nachname)}</strong></td>
+            <td class="${p.isTauglich ? "tauglich" : "nicht-tauglich"}">${escapeHtml(p.tauglichkeit)}</td>
+            <td style="white-space: normal;">${pills || "–"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderTauglichkeit(evaluated) {
+      const tbody = document.getElementById("tauglichkeitBody");
+      tbody.innerHTML = "";
+
+      evaluated.forEach(p => {
+        const statusClass = p.isTauglich ? "tauglich" : "nicht-tauglich";
+        const intervallLabel = p.alter !== null
+          ? `${p.intervall} J. (${p.alter} J.)`
+          : `${p.intervall}`;
+        const leitungTag = p.isLeitung
+          ? ` <span class="pill-tag badge-leitung">Übungsleitung</span>`
+          : "";
+        tbody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(p.vorname)}</td>
+            <td>${escapeHtml(p.nachname)}${leitungTag}</td>
+            <td class="${statusClass}">${escapeHtml(p.tauglichkeit)}</td>
+            <td class="${statusClass}">${escapeHtml(p.begruendung)}</td>
+            <td>${escapeHtml(intervallLabel)}</td>
+            <td>${escapeHtml(p.g263Str)}</td>
+            <td>${escapeHtml(p.naechsterTerminStr)}</td>
+            <td>${escapeHtml(p.fwdv7Str)}</td>
+            <td>${escapeHtml(p.streckeStr)}</td>
+            <td>${escapeHtml(p.uebungStr)}</td>
+            <td>
+              <button type="button" class="btn-sm" data-action="edit" data-id="${escapeHtml(p.id)}">Bearbeiten</button>
+              <button type="button" class="btn-sm" data-action="delete" data-id="${escapeHtml(p.id)}">Löschen</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderOverview(evaluated) {
+      const tauglichCount = evaluated.filter(p => p.isTauglich).length;
+      const nichtTauglichCount = evaluated.length - tauglichCount;
+
+      document.getElementById("overviewBody").innerHTML = `
+        <tr><td>Tauglich</td><td>${tauglichCount}</td></tr>
+        <tr><td>Nicht tauglich</td><td>${nichtTauglichCount}</td></tr>
+      `;
+
+      const svg = document.getElementById("pieChart");
+      const legend = document.getElementById("pieLegend");
+      const total = tauglichCount + nichtTauglichCount;
+
+      if (total === 0) {
+        svg.innerHTML = `<circle cx="0" cy="0" r="95" fill="#64748b"></circle>`;
+        legend.textContent = "Keine Personen vorhanden.";
+        return;
+      }
+
+      const slices = [
+        { value: tauglichCount, color: "#15803d" },
+        { value: nichtTauglichCount, color: "#dc2626" }
+      ];
+
+      let cumulativeAngle = 0;
+      let paths = "";
+      const radius = 95;
+
+      slices.forEach(slice => {
+        if (slice.value <= 0) return;
+        const fraction = slice.value / total;
+        if (fraction >= 0.9999) {
+          paths += `<circle cx="0" cy="0" r="${radius}" fill="${slice.color}"></circle>`;
+          return;
+        }
+        const startAngle = cumulativeAngle * 2 * Math.PI;
+        cumulativeAngle += fraction;
+        const endAngle = cumulativeAngle * 2 * Math.PI;
+        const x1 = radius * Math.sin(startAngle);
+        const y1 = -radius * Math.cos(startAngle);
+        const x2 = radius * Math.sin(endAngle);
+        const y2 = -radius * Math.cos(endAngle);
+        const largeArc = fraction > 0.5 ? 1 : 0;
+        paths += `<path d="M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${slice.color}" stroke="var(--card)" stroke-width="2"></path>`;
+      });
+
+      svg.innerHTML = paths;
+      legend.innerHTML = `
+        <div><span style="color:#15803d;font-weight:700;">■</span> Tauglich: <strong>${tauglichCount}</strong></div>
+        <div><span style="color:#dc2626;font-weight:700;">■</span> Nicht tauglich: <strong>${nichtTauglichCount}</strong></div>
+      `;
+    }
+
+    function renderPlanung(planning) {
+      const tbody = document.getElementById("planungBody");
+      const mobileEl = document.getElementById("mobileRoster");
+      tbody.innerHTML = "";
+      if (mobileEl) mobileEl.innerHTML = "";
+
+      if (planning.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9">Noch keine Daten geladen – bitte oben auf „↻ Aus Google Sheet laden“ klicken.</td></tr>`;
+        if (mobileEl) mobileEl.innerHTML = `<div class="sub">Noch keine Daten geladen – bitte oben auf „↻ Aus Google Sheet laden“ klicken.</div>`;
+      } else {
+        planning.rows.forEach(r => {
+          const nachrueckerTag = (r.anwesend && !r.isTauglich)
+            ? `<span class="pill-tag badge-nachruecker">Nachrücker</span>`
+            : "";
+          const leitungTag = r.isLeitung
+            ? `<span class="pill-tag badge-leitung">Übungsleitung</span>`
+            : "";
+          const tagsHtml = `${nachrueckerTag}${leitungTag}`;
+          const daysText = r.tageSeitdemImmer === null ? "–" : `${r.tageSeitdemImmer} T.`;
+
+          tbody.innerHTML += `
+            <tr>
+              <td><input type="checkbox" class="check-big" data-id="${escapeHtml(r.id)}" ${r.anwesend ? "checked" : ""} /></td>
+              <td>${escapeHtml(r.vorname)}</td>
+              <td>${escapeHtml(r.nachname)}</td>
+              <td>${escapeHtml(r.tauglichkeit)}${tagsHtml}</td>
+              <td>${escapeHtml(r.uebungStr)}</td>
+              <td>${r.tageSeitdemImmer === null ? "–" : escapeHtml(String(r.tageSeitdemImmer))}</td>
+              <td>${escapeHtml(r.historySummary.summaryText)}</td>
+              <td>${r.rang === null ? "" : escapeHtml(String(r.rang))}</td>
+              <td>${escapeHtml(r.vorschlag)}</td>
+            </tr>
+          `;
+
+          if (mobileEl) {
+            mobileEl.innerHTML += `
+              <div class="roster-card ${r.anwesend ? "is-present" : ""}">
+                <div class="roster-top">
+                  <label class="roster-main-check">
+                    <input type="checkbox" class="check-big" data-id="${escapeHtml(r.id)}" ${r.anwesend ? "checked" : ""} />
+                    <span><strong>${escapeHtml(r.nachname)}, ${escapeHtml(r.vorname)}</strong></span>
+                  </label>
+                  <div>
+                    <span class="pill-tag" style="background:${r.isTauglich ? "var(--ok-bg)" : "var(--bad-bg)"};color:${r.isTauglich ? "var(--ok-text)" : "var(--bad-text)"};">${escapeHtml(r.tauglichkeit)}</span>
+                    ${tagsHtml}
+                  </div>
+                </div>
+                <div class="roster-meta">
+                  <span>Letzte: <strong>${escapeHtml(r.uebungStr || "–")}</strong></span>
+                  <span>Pause: <strong>${escapeHtml(daysText)}</strong></span>
+                  <span>${escapeHtml(r.historySummary.summaryText)}</span>
+                </div>
+                ${r.anwesend
+                  ? `<div class="roster-role">Zuteilung: ${r.rang ? `Rang ${r.rang} · ` : ""}${escapeHtml(r.vorschlag)}</div>`
+                  : ""}
+              </div>
+            `;
+          }
+        });
+      }
+
+      const rollenBody = document.getElementById("rollenBody");
+      rollenBody.innerHTML = "";
+      planning.rollen.forEach(slot => {
+        rollenBody.innerHTML += `
+          <tr>
+            <td>${slot.prioritaet}</td>
+            <td>${escapeHtml(slot.funktion)}</td>
+            <td>${slot.platz}</td>
+            <td>${escapeHtml(slot.kollege)}</td>
+            <td>${escapeHtml(slot.letzteUebung)}</td>
+          </tr>
+        `;
+      });
+
+      const ks = planning.kurzstatus;
+      document.getElementById("kurzstatusBody").innerHTML = `
+        <tr><td>Anwesend</td><td>${ks.anwesend}</td></tr>
+        <tr><td>Anwesend &amp; tauglich</td><td>${ks.anwesendTauglich}</td></tr>
+        <tr><td>Anwesend nicht tauglich</td><td>${ks.anwesendNichtTauglich}</td></tr>
+        <tr class="${ks.offenePlaetze > 0 ? "status-warn" : ""}"><td>Noch unbesetzte Trupp-Plätze</td><td>${ks.offenePlaetze}</td></tr>
+      `;
+    }
+
+    function renderStammdatenList() {
+      const listEl = document.getElementById("stammMemberList");
+      if (!listEl) return;
+      const query = String(document.getElementById("stammSearch")?.value || "").trim().toLowerCase();
+
+      const filtered = state.personen.filter(p => `${p.vorname} ${p.nachname}`.toLowerCase().includes(query));
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="sub">Keine passenden Geräteträger gefunden.</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `member-item ${p.id === state.selectedStammId ? "active" : ""}`;
+        const badgeText = p.stammdaten?.uebungsleitung
+          ? "Übungsleitung"
+          : (p.stammdaten?.agtNr || p.stammdaten?.dienstgrad || "Details");
+        btn.innerHTML = `
+          <span><strong>${escapeHtml(p.nachname)}, ${escapeHtml(p.vorname)}</strong></span>
+          <span class="sub">${escapeHtml(badgeText)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.selectedStammId = p.id;
+          renderStammdatenList();
+          renderStammdatenDetail();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateAlterHinweis() {
+      const hinweisEl = document.getElementById("sAlterHinweis");
+      const val = document.getElementById("sGeburtsdatum").value.trim();
+      const bDate = parseGermanDate(val);
+      if (!bDate) {
+        hinweisEl.textContent = val ? "Format bitte TT.MM.JJJJ" : "";
+        return;
+      }
+      const alter = calculateAge(bDate, getTodayDate());
+      const intervall = alter >= 50 ? 1 : 3;
+      hinweisEl.textContent = `Alter: ${alter} Jahre → G26.3-Intervall: ${intervall} Jahr${intervall > 1 ? "e" : ""}`;
+    }
+
+    function renderStammdatenDetail() {
+      const titleEl = document.getElementById("stammSelectedTitle");
+      const formEl = document.getElementById("stammDetailForm");
+      const histEl = document.getElementById("stammHistoryList");
+      if (!titleEl || !formEl) return;
+
+      const person = state.personen.find(p => p.id === state.selectedStammId) || state.personen[0] || null;
+      if (!person) {
+        state.selectedStammId = null;
+        document.getElementById("stammPersonId").value = "";
+        titleEl.textContent = "Kein Geräteträger vorhanden";
+        formEl.reset();
+        document.getElementById("sAlterHinweis").textContent = "";
+        if (histEl) histEl.innerHTML = `<li>Keine Einträge</li>`;
+        return;
+      }
+
+      state.selectedStammId = person.id;
+      const sd = normalizeStammdaten(person.stammdaten);
+      document.getElementById("stammPersonId").value = person.id;
+      titleEl.textContent = `${person.vorname} ${person.nachname}`;
+      document.getElementById("sGeburtsdatum").value = sd.geburtsdatum;
+      document.getElementById("sDienstgrad").value = sd.dienstgrad;
+      document.getElementById("sAgtNr").value = sd.agtNr;
+      document.getElementById("sTelefon").value = sd.telefon;
+      document.getElementById("sArbeitgeber").value = sd.arbeitgeber;
+      document.getElementById("sUebungsleitung").checked = Boolean(sd.uebungsleitung);
+      document.getElementById("sNotiz").value = sd.notiz;
+      updateAlterHinweis();
+
+      if (histEl) {
+        const hist = normalizeHistorie(person.uebungsHistorie);
+        if (hist.length === 0) {
+          histEl.innerHTML = `<li>Noch keine Übungen in der Historie vermerkt.</li>`;
+        } else {
+          histEl.innerHTML = [...hist]
+            .reverse()
+            .map(item => `<li><strong>${escapeHtml(item.datum || "–")}</strong>: ${escapeHtml(item.funktion || "Übung")}</li>`)
+            .join("");
+        }
+      }
+    }
+
+    function renderBackupInfo() {
+      const el = document.getElementById("backupInfo");
+      if (!state.stornoBackup) {
+        el.textContent = "Storno-Backup: Noch keine Sicherung vorhanden.";
+        return;
+      }
+      el.textContent = `Storno-Backup: Stand vom ${state.stornoBackup.timestamp} (${state.stornoBackup.entries.length} Personen gesichert).`;
+    }
+
+    function switchTab(tabName, skipGuard) {
+      const isPrivateTab = ["tauglichkeit", "stammdaten", "daten"].includes(tabName);
+      if (isPrivateTab && !skipGuard && !state.unlocked) {
+        openPinModal(tabName);
+        return;
+      }
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+      renderAll();
+    }
+
+    function resetPersonForm() {
+      document.getElementById("personForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("fIntervall").value = 3;
+      document.getElementById("savePersonBtn").textContent = "Person speichern";
+    }
+
+    function editPerson(id) {
+      if (!ensureUnlocked("tauglichkeit")) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      document.getElementById("editId").value = person.id;
+      document.getElementById("fVorname").value = person.vorname;
+      document.getElementById("fNachname").value = person.nachname;
+      document.getElementById("fIntervall").value = person.intervall;
+      document.getElementById("fG263").value = person.g263;
+      document.getElementById("fFwdv7").value = person.fwdv7;
+      document.getElementById("fStrecke").value = person.strecke;
+      document.getElementById("fUebung").value = person.uebung;
+      document.getElementById("savePersonBtn").textContent = "Änderungen speichern";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deletePerson(id) {
+      if (!ensureUnlocked()) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      if (!confirm(`${person.vorname} ${person.nachname} wirklich aus der Liste entfernen?`)) return;
+      state.personen = state.personen.filter(p => p.id !== id);
+      if (state.selectedStammId === id) {
+        state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+      }
+      saveState();
+      renderAll();
+      showToast("Geräteträger entfernt.");
+    }
+
+    function formatFileStamp(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
+    }
+
+    function triggerJSONDownload(payload, suffix) {
+      const stamp = formatFileStamp(new Date());
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsliste_${suffix}_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function startUebung() {
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const planning = computePlanning(evaluated, today);
+      const count = state.personen.filter(p => p.anwesend).length;
+
+      if (count === 0) {
+        showToast("Bitte zuerst mindestens einen Kollegen als anwesend markieren.");
+        return;
+      }
+
+      if (!confirm(`${count} Kollegen abschließen? Vorher wird eine Sicherungskopie erstellt. Übungsdatum, FwDV-7-Unterweisung und zugeteilte Funktion/Leitung werden gespeichert.`)) {
+        return;
+      }
+
+      triggerJSONDownload({
+        exportedAt: new Date().toISOString(),
+        reason: "vor-Uebungsstart",
+        personen: state.personen,
+        stornoBackup: state.stornoBackup
+      }, "vor-Uebungsstart");
+
+      const now = new Date();
+      state.stornoBackup = {
+        timestamp: `${formatGermanDate(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
+        source: "Übung starten",
+        entries: state.personen.map((p, idx) => ({
+          zeile: idx + 1,
+          vorname: String(p.vorname || "").trim(),
+          nachname: String(p.nachname || "").trim(),
+          gesicherteUebung: String(p.uebung || "").trim(),
+          gesicherteFwdv7: String(p.fwdv7 || "").trim(),
+          gesicherteHistorie: normalizeHistorie(p.uebungsHistorie)
+        }))
+      };
+
+      const roleById = new Map();
+      planning.rows.forEach(r => {
+        if (r.anwesend && r.zugewieseneFunktion) {
+          roleById.set(r.id, r.zugewieseneFunktion);
+        }
+      });
+
+      const todayStr = formatGermanDate(today);
+      const resetAttendance = document.getElementById("resetAttendanceAfterStart").checked;
+
+      state.personen.forEach(p => {
+        if (p.anwesend) {
+          p.uebung = todayStr;
+          p.fwdv7 = todayStr;
+          const hist = normalizeHistorie(p.uebungsHistorie);
+          hist.push({
+            datum: todayStr,
+            funktion: roleById.get(p.id) || "Übung"
+          });
+          p.uebungsHistorie = hist;
+          if (resetAttendance) p.anwesend = false;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Übung abgeschlossen: Sicherung erstellt & Historie für ${count} Kollegen aktualisiert.`);
+    }
+
+    function storniereUebung() {
+      if (!state.stornoBackup || !Array.isArray(state.stornoBackup.entries)) {
+        showToast("Kein Storno-Backup vorhanden.");
+        return;
+      }
+
+      if (!confirm("Übung wirklich stornieren? Vorher wird eine Sicherungskopie erstellt.")) {
+        return;
+      }
+
+      triggerJSONDownload({
+        exportedAt: new Date().toISOString(),
+        reason: "vor-Stornierung",
+        personen: state.personen,
+        stornoBackup: state.stornoBackup
+      }, "vor-Stornierung");
+
+      const personByKey = new Map();
+      state.personen.forEach(p => personByKey.set(makeNameKey(p.vorname, p.nachname), p));
+
+      state.stornoBackup.entries.forEach(entry => {
+        const match = personByKey.get(makeNameKey(entry.vorname, entry.nachname));
+        if (match) {
+          match.uebung = entry.gesicherteUebung || "";
+          match.fwdv7 = entry.gesicherteFwdv7 || "";
+          if (Array.isArray(entry.gesicherteHistorie)) {
+            match.uebungsHistorie = normalizeHistorie(entry.gesicherteHistorie);
+          }
+        }
+      });
+
+      state.personen.forEach(p => { p.anwesend = false; });
+
+      saveState();
+      renderAll();
+      showToast("Übung storniert: Sicherung erstellt und Daten zurückgesetzt.");
+    }
+
+    function exportNachweisCSV() {
+      if (!ensureUnlocked("daten")) return;
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const header = [
+        "Wehr", "Stand", "Vorname", "Nachname", "Tauglichkeit", "Begründung",
+        "Intervall (Jahre)", "G26.3", "Nächster Termin",
+        "Unterweisung nach FwDV 7", "Atemschutzstrecke", "Einsatzübung oder EINSATZ"
+      ];
+
+      const standStr = formatGermanDate(today);
+      const lines = [header.join(";")];
+      evaluated.forEach(p => {
+        const row = [
+          "Freiwillige Feuerwehr Krugzell",
+          standStr,
+          p.vorname,
+          p.nachname,
+          p.tauglichkeit,
+          p.begruendung,
+          p.intervall,
+          p.g263Str,
+          p.naechsterTerminStr,
+          p.fwdv7Str,
+          p.streckeStr,
+          p.uebungStr
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsnachweis_Krugzell_${formatFileStamp(today)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast("Tauglichkeitsnachweis (CSV) exportiert.");
+    }
+
+    function exportNachweisblatt() {
+      if (!ensureUnlocked("daten")) return;
+      const today = getTodayDate();
+      const standStr = formatGermanDate(today);
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const tauglichCount = evaluated.filter(p => p.isTauglich).length;
+      const nichtTauglichCount = evaluated.length - tauglichCount;
+
+      const rowsHtml = evaluated.map((p, i) => {
+        const badgeStyle = p.isTauglich
+          ? "background:#dcfce7;color:#14532d;font-weight:700;"
+          : "background:#fee2e2;color:#991b1b;font-weight:700;";
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(p.nachname)}, ${escapeHtml(p.vorname)}</td>
+            <td style="${badgeStyle}">${escapeHtml(p.tauglichkeit)}</td>
+            <td>${escapeHtml(p.begruendung || "–")}</td>
+            <td>${escapeHtml(String(p.intervall))} J.</td>
+            <td>${escapeHtml(p.g263Str || "–")}</td>
+            <td>${escapeHtml(p.naechsterTerminStr || "–")}</td>
+            <td>${escapeHtml(p.fwdv7Str || "–")}</td>
+            <td>${escapeHtml(p.streckeStr || "–")}</td>
+            <td>${escapeHtml(p.uebungStr || "–")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const printWin = window.open("", "_blank");
+      if (!printWin) {
+        showToast("Bitte Pop-ups für diese Seite erlauben.");
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="de">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Nachweisblatt Atemschutz – FF Krugzell (${standStr})</title>
+          <style>
+            body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 24px; font-size: 11pt; }
+            h1 { margin: 0 0 4px; font-size: 16pt; }
+            .meta { color: #4b5563; font-size: 9.5pt; margin-bottom: 14px; }
+            .summary { display: flex; gap: 20px; margin-bottom: 14px; font-size: 10pt; }
+            .summary div { border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; }
+            table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+            th, td { border: 1px solid #9ca3af; padding: 5px 7px; text-align: left; }
+            th { background: #1e3a5f; color: #fff; }
+            .sign-box { margin-top: 28px; display: flex; justify-content: space-between; gap: 40px; font-size: 9.5pt; }
+            .sign-line { flex: 1; border-top: 1px solid #374151; padding-top: 6px; }
+            @media print { .no-print { display: none; } body { margin: 10px; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom: 14px;">
+            <button onclick="window.print()" style="padding:8px 14px;font-weight:bold;cursor:pointer;">Drucken / Als PDF speichern</button>
+          </div>
+          <h1>Nachweisblatt Atemschutz – Tauglichkeitsliste</h1>
+          <div class="meta">Freiwillige Feuerwehr Krugzell · Stand: ${escapeHtml(standStr)} · Auszug Tauglichkeitsliste</div>
+          <div class="summary">
+            <div>Gesamt: <strong>${evaluated.length}</strong></div>
+            <div>Tauglich: <strong>${tauglichCount}</strong></div>
+            <div>Nicht tauglich: <strong>${nichtTauglichCount}</strong></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nr.</th>
+                <th>Name, Vorname</th>
+                <th>Status</th>
+                <th>Begründung</th>
+                <th>Intervall</th>
+                <th>G26.3</th>
+                <th>Nächster Termin</th>
+                <th>FwDV 7</th>
+                <th>Strecke</th>
+                <th>Übung / Einsatz</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="sign-box">
+            <div class="sign-line">Datum / Unterschrift Leiter Atemschutz</div>
+            <div class="sign-line">Datum / Sichtvermerk</div>
+          </div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    function exportCSV() {
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const header = [
+        "Vorname", "Nachname", "Tauglichkeit", "Begründung", "Intervall",
+        "G26.3", "Nächster Termin", "Unterweisung nach FwDV 7",
+        "Atemschutzstrecke", "Einsatzübung oder EINSATZ"
+      ];
+
+      const lines = [header.join(";")];
+      evaluated.forEach(p => {
+        const row = [
+          p.vorname, p.nachname, p.tauglichkeit, p.begruendung, p.intervall,
+          p.g263Str, p.naechsterTerminStr, p.fwdv7Str, p.streckeStr, p.uebungStr
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsliste_${formatFileStamp(today)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast("CSV exportiert.");
+    }
+
+    function parseSemicolonCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ";") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell !== ""));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function handleAttendanceChange(id, checked) {
+      const person = state.personen.find(p => p.id === id);
+      if (person) {
+        person.anwesend = Boolean(checked);
+        localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+        renderAll();
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("themeSelect").addEventListener("change", (e) => {
+        applyTheme(e.target.value, true);
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sortMode = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.SORT_MODE, state.sortMode);
+        renderAll();
+      });
+
+      if (systemDarkQuery && typeof systemDarkQuery.addEventListener === "function") {
+        systemDarkQuery.addEventListener("change", () => {
+          if (state.themeMode === "auto") {
+            applyTheme("auto", false);
+          }
+        });
+      }
+
+      document.getElementById("lockToggleBtn").addEventListener("click", () => {
+        if (state.unlocked) {
+          state.unlocked = false;
+          resetPersonForm();
+          switchTab("planung", true);
+          updateLockUI();
+          showToast("Privatbereich gesperrt.");
+        } else {
+          openPinModal("tauglichkeit");
+        }
+      });
+
+      document.getElementById("btnPinCancel").addEventListener("click", closePinModal);
+      document.getElementById("pinModal").addEventListener("click", (e) => {
+        if (e.target.id === "pinModal") closePinModal();
+      });
+
+      document.getElementById("pinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = document.getElementById("pinInput").value.trim();
+        if (entered === ADMIN_PIN) {
+          const nextTab = state.pendingTabAfterUnlock || "planung";
+          state.unlocked = true;
+          closePinModal();
+          updateLockUI();
+          switchTab(nextTab, true);
+          showToast("Privatbereich entsperrt.");
+        } else {
+          showToast("Falsche PIN!");
+          document.getElementById("pinInput").select();
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab, false));
+      });
+
+      document.getElementById("btnStartUebung").addEventListener("click", startUebung);
+      document.getElementById("btnStornoUebung").addEventListener("click", storniereUebung);
+      document.getElementById("btnReloadSheet1").addEventListener("click", () => loadFromGoogleSheet(true));
+      document.getElementById("btnReloadSheet2").addEventListener("click", () => loadFromGoogleSheet(true));
+      document.getElementById("btnSyncNow").addEventListener("click", () => syncToGoogleSheet(true));
+      document.getElementById("btnExportNachweisPdf").addEventListener("click", exportNachweisblatt);
+      document.getElementById("btnExportNachweisCsv").addEventListener("click", exportNachweisCSV);
+      document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+      document.getElementById("btnResetForm").addEventListener("click", resetPersonForm);
+      document.getElementById("stammSearch").addEventListener("input", renderStammdatenList);
+      document.getElementById("sGeburtsdatum").addEventListener("input", updateAlterHinweis);
+
+      document.getElementById("planungBody").addEventListener("change", (e) => {
+        if (e.target.matches("input[type='checkbox'][data-id]")) {
+          handleAttendanceChange(e.target.dataset.id, e.target.checked);
+        }
+      });
+
+      document.getElementById("mobileRoster").addEventListener("change", (e) => {
+        if (e.target.matches("input[type='checkbox'][data-id]")) {
+          handleAttendanceChange(e.target.dataset.id, e.target.checked);
+        }
+      });
+
+      document.getElementById("tauglichkeitBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === "edit") editPerson(id);
+        if (btn.dataset.action === "delete") deletePerson(id);
+      });
+
+      document.getElementById("personForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("tauglichkeit")) return;
+
+        const editId = document.getElementById("editId").value;
+        const vorname = document.getElementById("fVorname").value.trim();
+        const nachname = document.getElementById("fNachname").value.trim();
+        const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
+        const g263 = document.getElementById("fG263").value.trim();
+        const fwdv7 = document.getElementById("fFwdv7").value.trim();
+        const strecke = document.getElementById("fStrecke").value.trim();
+        const uebung = document.getElementById("fUebung").value.trim();
+
+        const dateFields = [
+          ["G26.3", g263],
+          ["Unterweisung FwDV 7", fwdv7],
+          ["Atemschutzstrecke", strecke],
+          ["Einsatzübung / EINSATZ", uebung]
+        ];
+        for (const [label, val] of dateFields) {
+          if (val && !parseGermanDate(val)) {
+            showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
+            return;
+          }
+        }
+
+        if (editId) {
+          const idx = state.personen.findIndex(p => p.id === editId);
+          if (idx !== -1) {
+            state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
+            showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
+          }
+        } else {
+          const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          state.personen.push({
+            id: newId,
+            vorname,
+            nachname,
+            intervall,
+            g263,
+            fwdv7,
+            strecke,
+            uebung,
+            anwesend: false,
+            stammdaten: normalizeStammdaten({}),
+            uebungsHistorie: []
+          });
+          state.selectedStammId = newId;
+          showToast(`${vorname} ${nachname} hinzugefügt.`);
+        }
+
+        saveState();
+        resetPersonForm();
+        renderAll();
+      });
+
+      document.getElementById("stammDetailForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("stammdaten")) return;
+        const id = document.getElementById("stammPersonId").value;
+        const person = state.personen.find(p => p.id === id);
+        if (!person) return;
+
+        const geburtsdatum = document.getElementById("sGeburtsdatum").value.trim();
+        if (geburtsdatum && !parseGermanDate(geburtsdatum)) {
+          showToast("Ungültiges Geburtsdatum (bitte TT.MM.JJJJ verwenden).");
+          return;
+        }
+
+        person.stammdaten = normalizeStammdaten({
+          geburtsdatum,
+          dienstgrad: document.getElementById("sDienstgrad").value,
+          agtNr: document.getElementById("sAgtNr").value,
+          telefon: document.getElementById("sTelefon").value,
+          arbeitgeber: document.getElementById("sArbeitgeber").value,
+          uebungsleitung: document.getElementById("sUebungsleitung").checked,
+          notiz: document.getElementById("sNotiz").value
+        });
+
+        const bDate = parseGermanDate(geburtsdatum);
+        if (bDate) {
+          const alter = calculateAge(bDate, getTodayDate());
+          person.intervall = alter >= 50 ? 1 : 3;
+        }
+
+        saveState();
+        renderAll();
+        showToast(`Daten für ${person.vorname} ${person.nachname} gespeichert.`);
+      });
+
+      document.getElementById("btnDeleteStamm").addEventListener("click", () => {
+        const id = document.getElementById("stammPersonId").value;
+        if (id) deletePerson(id);
+      });
+
+      document.getElementById("csvFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const rows = parseSemicolonCSV(String(e.target.result || ""));
+          if (rows.length < 2) {
+            showToast("CSV enthält keine Datenzeilen.");
+            return;
+          }
+          const existingByKey = new Map();
+          state.personen.forEach(p => existingByKey.set(makeNameKey(p.vorname, p.nachname), p));
+          const imported = [];
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const vorname = String(cols[0] || "").trim();
+            const nachname = String(cols[1] || "").trim();
+            if (!vorname && !nachname) continue;
+            const prev = existingByKey.get(makeNameKey(vorname, nachname));
+            imported.push({
+              id: prev ? prev.id : ("imp_" + i + "_" + Date.now()),
+              vorname,
+              nachname,
+              intervall: Math.max(1, Number(cols[4]) || 3),
+              g263: String(cols[5] || "").trim(),
+              fwdv7: String(cols[7] || "").trim(),
+              strecke: String(cols[8] || "").trim(),
+              uebung: String(cols[9] || "").trim(),
+              anwesend: prev ? Boolean(prev.anwesend) : false,
+              stammdaten: normalizeStammdaten(prev?.stammdaten),
+              uebungsHistorie: normalizeHistorie(prev?.uebungsHistorie)
+            });
+          }
+          state.personen = imported;
+          if (!state.selectedStammId && state.personen[0]) state.selectedStammId = state.personen[0].id;
+          saveState();
+          renderAll();
+          showToast(`${imported.length} Personen aus CSV importiert.`);
+          event.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnDownloadJson").addEventListener("click", () => {
+        triggerJSONDownload({
+          exportedAt: new Date().toISOString(),
+          personen: state.personen,
+          stornoBackup: state.stornoBackup
+        }, "Komplettsicherung");
+        showToast("JSON-Komplettsicherung heruntergeladen.");
+      });
+
+      document.getElementById("jsonFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(String(e.target.result || "{}"));
+            if (!Array.isArray(data.personen)) throw new Error("Ungültiges JSON-Format");
+            state.personen = data.personen
+              .filter(Boolean)
+              .map(p => ({
+                ...p,
+                stammdaten: normalizeStammdaten(p.stammdaten),
+                uebungsHistorie: normalizeHistorie(p.uebungsHistorie)
+              }));
+            state.stornoBackup = data.stornoBackup || null;
+            state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+            saveState();
+            renderAll();
+            showToast("JSON-Sicherung wiederhergestellt.");
+          } catch (err) {
+            showToast("Fehler beim Wiederherstellen: " + err.message);
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnLoadSamples").addEventListener("click", () => {
+        if (!ensureUnlocked("daten")) return;
+        if (!confirm("Aktuelle Daten durch 5 erfundene Beispielpersonen ersetzen?")) return;
+        state.personen = [
+          { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}), uebungsHistorie: [] },
+          { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: normalizeStammdaten({}), uebungsHistorie: [] },
+          { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: normalizeStammdaten({}), uebungsHistorie: [] },
+          { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: normalizeStammdaten({}), uebungsHistorie: [] },
+          { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}), uebungsHistorie: [] }
+        ];
+        state.stornoBackup = null;
+        state.selectedStammId = state.personen[0].id;
+        saveState();
+        renderAll();
+        showToast("5 Beispielpersonen geladen.");
+      });
+    }
+
+    loadInitialState();
+    bindEvents();
+    renderAll();
+    loadFromGoogleSheet(false);
+  </script>
+</body>
+</html>
