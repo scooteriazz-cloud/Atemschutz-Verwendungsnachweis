@@ -1949,4 +1949,119 @@
         return;
       }
       document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+      renderAll();
+    }
+
+    function resetPersonForm() {
+      document.getElementById("personForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("fIntervall").value = 3;
+      document.getElementById("savePersonBtn").textContent = "Person speichern";
+    }
+
+    function editPerson(id) {
+      if (!ensureUnlocked("tauglichkeit")) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      document.getElementById("editId").value = person.id;
+      document.getElementById("fVorname").value = person.vorname;
+      document.getElementById("fNachname").value = person.nachname;
+      document.getElementById("fIntervall").value = person.intervall;
+      document.getElementById("fG263").value = person.g263;
+      document.getElementById("fFwdv7").value = person.fwdv7;
+      document.getElementById("fStrecke").value = person.strecke;
+      document.getElementById("fUebung").value = person.uebung;
+      document.getElementById("savePersonBtn").textContent = "Änderungen speichern";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deletePerson(id) {
+      if (!ensureUnlocked()) return;
+      const person = state.personen.find(p => p.id === id);
+      if (!person) return;
+      if (!confirm(`${person.vorname} ${person.nachname} wirklich aus der Liste entfernen?`)) return;
+      state.personen = state.personen.filter(p => p.id !== id);
+      if (state.selectedStammId === id) {
+        state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+      }
+      saveState();
+      renderAll();
+      showToast("Geräteträger entfernt.");
+    }
+
+    function formatFileStamp(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}`;
+    }
+
+    function triggerJSONDownload(payload, suffix) {
+      const stamp = formatFileStamp(new Date());
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tauglichkeitsliste_${suffix}_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function startUebung() {
+      const today = getTodayDate();
+      const evaluated = state.personen.map(p => evaluatePerson(p, today));
+      const planning = computePlanning(evaluated, today);
+      const count = state.personen.filter(p => p.anwesend).length;
+
+      if (count === 0) {
+        showToast("Bitte zuerst mindestens einen Kollegen als anwesend markieren.");
+        return;
+      }
+
+      if (!confirm(`${count} Kollegen abschließen? Vorher wird eine Sicherungskopie erstellt. Übungsdatum, FwDV-7-Unterweisung und zugeteilte Funktion/Leitung werden gespeichert.`)) {
+        return;
+      }
+
+      triggerJSONDownload({
+        exportedAt: new Date().toISOString(),
+        reason: "vor-Uebungsstart",
+        personen: state.personen,
+        stornoBackup: state.stornoBackup
+      }, "vor-Uebungsstart");
+
+      const now = new Date();
+      state.stornoBackup = {
+        timestamp: `${formatGermanDate(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
+        source: "Übung starten",
+        entries: state.personen.map((p, idx) => ({
+          zeile: idx + 1,
+          vorname: String(p.vorname || "").trim(),
+          nachname: String(p.nachname || "").trim(),
+          gesicherteUebung: String(p.uebung || "").trim(),
+          gesicherteFwdv7: String(p.fwdv7 || "").trim(),
+          gesicherteHistorie: normalizeHistorie(p.uebungsHistorie)
+        }))
+      };
+
+      const roleById = new Map();
+      planning.rows.forEach(r => {
+        if (r.anwesend && r.zugewieseneFunktion) {
+          roleById.set(r.id, r.zugewieseneFunktion);
+        }
+      });
+
+      const todayStr = formatGermanDate(today);
+      const resetAttendance = document.getElementById("resetAttendanceAfterStart").checked;
+
+      state.personen.forEach(p => {
+        if (p.anwesend) {
