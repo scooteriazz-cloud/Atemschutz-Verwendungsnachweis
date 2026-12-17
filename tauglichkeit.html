@@ -83,10 +83,15 @@
       color: #166534;
     }
 
+    /* Tabs sind im gesperrten Zustand komplett ausgeblendet */
     .tabs {
-      display: flex;
+      display: none;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    body.is-unlocked .tabs {
+      display: flex;
     }
 
     .tab-btn {
@@ -105,14 +110,6 @@
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
-    }
-
-    .admin-only-tab {
-      display: none;
-    }
-
-    body.is-unlocked .admin-only-tab {
-      display: inline-flex;
     }
 
     main {
@@ -428,9 +425,9 @@
 
         <nav class="tabs" role="tablist">
           <button type="button" class="tab-btn active" data-tab="planung">Übungsplan &amp; Fällige</button>
-          <button type="button" class="tab-btn admin-only-tab" data-tab="tauglichkeit">Tauglichkeitsliste (Blatt 1)</button>
-          <button type="button" class="tab-btn admin-only-tab" data-tab="stammdaten">Kundenstamm</button>
-          <button type="button" class="tab-btn admin-only-tab" data-tab="daten">Sheet, Nachweis &amp; Backup</button>
+          <button type="button" class="tab-btn" data-tab="tauglichkeit">Tauglichkeitsliste</button>
+          <button type="button" class="tab-btn" data-tab="stammdaten">Geräteträger</button>
+          <button type="button" class="tab-btn" data-tab="daten">Sheet, Nachweis &amp; Backup</button>
         </nav>
       </div>
     </div>
@@ -441,7 +438,7 @@
       <div class="card">
         <h2>Übungsplanung</h2>
         <p class="hint">
-          Anwesenheit abhaken – Taugliche werden immer zuerst, danach Nichttaugliche als deutlich markierte Nachrücker gereiht; innerhalb der Gruppen ältestes Einsatz-/Übungsdatum zuerst.
+          Anwesenheit abhaken – Taugliche werden immer zuerst, danach Nichttaugliche als deutlich markierte Nachrücker gereiht; innerhalb der Gruppen ältestes Einsatz-/Übungsdatum zuerst. Jede Person wird maximal einmal zugeteilt.
         </p>
 
         <div class="toolbar">
@@ -456,7 +453,7 @@
 
         <div class="grid-2">
           <div>
-            <h3>Mannschaft / Reihenfolge (tblEinsatzplanung)</h3>
+            <h3>Mannschaft / Reihenfolge</h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -533,7 +530,7 @@
       <div class="card">
         <h2>Atemschutzgeräteträger hinzufügen / bearbeiten</h2>
         <p class="hint">
-          Gepflegt werden Stammdaten, G26.3-Intervall (in Jahren) und Datumswerte. Tauglichkeit, Nächster Termin und Begründung werden live berechnet und mit dem Google Sheet synchronisiert.
+          Wird bei <strong>Geräteträger</strong> ein Geburtsdatum gepflegt, stellt sich das G26.3-Intervall ab <strong>50 Jahren automatisch auf 1 Jahr</strong> (sonst 3 Jahre). Tauglichkeit, Nächster Termin und Begründung werden live berechnet.
         </p>
         <form id="personForm">
           <input type="hidden" id="editId" />
@@ -575,7 +572,7 @@
       </div>
 
       <div class="card">
-        <h2>Tauglichkeitsliste (Blatt 1 / Tabelle1)</h2>
+        <h2>Tauglichkeitsliste</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -618,9 +615,9 @@
 
     <section id="panel-stammdaten" class="panel">
       <div class="card">
-        <h2>Kundenstamm / Stammdaten der Geräteträger</h2>
+        <h2>Geräteträger</h2>
         <p class="hint">
-          Persönliche/organisatorische Ergänzungen pro Mitglied (Ausrüstung, Erreichbarkeit, Dienstgrad, Notizen). Wird ebenfalls im Blatt <code>Stammdaten</code> im Google Sheet gespeichert.
+          Details pro Kamerad (inkl. <strong>Geburtsdatum</strong> für die automatische 1-Jahres-Regel bei der G26.3 ab 50 Jahren). Wird im Blatt <code>Stammdaten</code> im Google Sheet gespeichert.
         </p>
 
         <div class="stammdaten-layout">
@@ -637,6 +634,11 @@
             <input type="hidden" id="stammPersonId" />
 
             <div class="form-grid">
+              <div class="field">
+                <label for="sGeburtsdatum">Geburtsdatum (TT.MM.JJJJ)</label>
+                <input type="text" id="sGeburtsdatum" placeholder="z. B. 15.04.1975" />
+                <span id="sAlterHinweis" class="sub"></span>
+              </div>
               <div class="field">
                 <label for="sDienstgrad">Dienstgrad / Funktion</label>
                 <input type="text" id="sDienstgrad" placeholder="z. B. Feuerwehrmann, Gruppenführer" />
@@ -661,7 +663,7 @@
             </div>
 
             <div class="toolbar" style="margin-bottom: 0;">
-              <button type="submit" class="btn-success">Stammdaten speichern</button>
+              <button type="submit" class="btn-success">Speichern</button>
               <button type="button" class="btn-danger" id="btnDeleteStamm">Geräteträger entfernen</button>
             </div>
           </form>
@@ -673,7 +675,7 @@
       <div class="card">
         <h2>Nachweisblatt Atemschutz &amp; Google Sheet</h2>
         <p class="hint">
-          Nachweisblatt ohne private Zusatzfelder aus dem Kundenstamm ausgeben oder Daten mit dem Google Sheet abgleichen.
+          Nachweisblatt ohne private Zusatzfelder ausgeben oder Daten mit dem Google Sheet abgleichen.
         </p>
         <div class="toolbar">
           <button type="button" class="btn-primary" id="btnExportNachweisPdf">Nachweisblatt Atemschutz (Druck / PDF)</button>
@@ -712,7 +714,7 @@
   <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="modal-box">
       <h3 id="pinModalTitle">Privatbereich entsperren</h3>
-      <p class="hint" style="margin-bottom: 10px;">Bitte PIN eingeben, um Tauglichkeitsliste, Kundenstamm und Exporte freizuschalten.</p>
+      <p class="hint" style="margin-bottom: 10px;">Bitte PIN eingeben, um Tauglichkeitsliste, Geräteträger und Exporte freizuschalten.</p>
       <form id="pinForm">
         <div class="field" style="margin-bottom: 12px;">
           <label for="pinInput">PIN</label>
@@ -737,14 +739,15 @@
       STORNO_BACKUP: "ff_krugzell_storno_v1"
     };
 
+    /* Eindeutige Rangfolge 1–7, damit niemand doppelt vergeben wird */
     const ROLLEN_PLAN = [
-      { prioritaet: 1, funktion: "Angriffstruppführer", platz: 1 },
-      { prioritaet: 1, funktion: "Angriffstruppmann", platz: 2 },
-      { prioritaet: 2, funktion: "Wassertruppführer", platz: 1 },
-      { prioritaet: 2, funktion: "Wassertruppmann", platz: 2 },
-      { prioritaet: 3, funktion: "Melder / ASÜ", platz: 1 },
-      { prioritaet: 4, funktion: "Schlauchtruppführer", platz: 1 },
-      { prioritaet: 4, funktion: "Schlauchtruppmann", platz: 2 }
+      { rang: 1, prioritaet: 1, funktion: "Angriffstruppführer", platz: 1 },
+      { rang: 2, prioritaet: 1, funktion: "Angriffstruppmann", platz: 2 },
+      { rang: 3, prioritaet: 2, funktion: "Wassertruppführer", platz: 1 },
+      { rang: 4, prioritaet: 2, funktion: "Wassertruppmann", platz: 2 },
+      { rang: 5, prioritaet: 3, funktion: "Melder / ASÜ", platz: 1 },
+      { rang: 6, prioritaet: 4, funktion: "Schlauchtruppführer", platz: 1 },
+      { rang: 7, prioritaet: 4, funktion: "Schlauchtruppmann", platz: 2 }
     ];
 
     const FUNKTION_NACH_RANG = {
@@ -829,6 +832,16 @@
       return `${dd}.${mm}.${yyyy}`;
     }
 
+    function calculateAge(birthDate, today) {
+      if (!(birthDate instanceof Date) || isNaN(birthDate.getTime())) return null;
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
     function addYears(dateObj, years) {
       if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return null;
       const y = Number(years) || 0;
@@ -861,14 +874,22 @@
         agtNr: String(s.agtNr || "").trim(),
         telefon: String(s.telefon || "").trim(),
         arbeitgeber: String(s.arbeitgeber || "").trim(),
-        notiz: String(s.notiz || "").trim()
+        notiz: String(s.notiz || "").trim(),
+        geburtsdatum: String(s.geburtsdatum || "").trim()
       };
     }
 
     function evaluatePerson(rawPerson, today) {
       const vorname = String(rawPerson.vorname || "").trim();
       const nachname = String(rawPerson.nachname || "").trim();
-      const intervall = Number(rawPerson.intervall) || 0;
+      const sd = normalizeStammdaten(rawPerson.stammdaten);
+      const birthDate = parseGermanDate(sd.geburtsdatum);
+      const alter = birthDate ? calculateAge(birthDate, today) : null;
+
+      /* Ab 50 Jahren automatisch jährliches G26.3-Intervall */
+      const intervall = (alter !== null)
+        ? (alter >= 50 ? 1 : 3)
+        : (Number(rawPerson.intervall) || 3);
 
       const g263Date = parseGermanDate(rawPerson.g263);
       const fwdv7Date = parseGermanDate(rawPerson.fwdv7);
@@ -923,6 +944,7 @@
         id: rawPerson.id,
         vorname,
         nachname,
+        alter,
         intervall,
         g263Str: g263Date ? formatGermanDate(g263Date) : String(rawPerson.g263 || "").trim(),
         naechsterTerminStr: naechsterTerminDate ? formatGermanDate(naechsterTerminDate) : "",
@@ -935,7 +957,7 @@
         begruendung,
         hinweise,
         anwesend: Boolean(rawPerson.anwesend),
-        stammdaten: normalizeStammdaten(rawPerson.stammdaten)
+        stammdaten: sd
       };
     }
 
@@ -970,11 +992,14 @@
         person.vorschlag = person.isTauglich ? funktion : `⚠ ${funktion} – nicht tauglich`;
       });
 
+      /* Eindeutige Zuordnung nach Rang 1–7 (keine Doppelvergabe) */
       const rangMap = new Map();
-      anwesende.forEach(p => rangMap.set(p.rang, p));
+      anwesende.forEach(p => {
+        if (!rangMap.has(p.rang)) rangMap.set(p.rang, p);
+      });
 
       const rollen = ROLLEN_PLAN.map(slot => {
-        const assigned = rangMap.get(slot.platz);
+        const assigned = rangMap.get(slot.rang);
         if (!assigned) return { ...slot, kollege: "–", letzteUebung: "" };
         const fullName = `${assigned.vorname} ${assigned.nachname}`.trim();
         return {
@@ -1040,7 +1065,7 @@
             stornoBackup: state.stornoBackup
           })
         });
-        statusEl.textContent = "Google Sheet synchronisiert";
+        statusEl.textContent = `Google Sheet synchronisiert (${state.personen.length} Personen)`;
         if (showFeedback) showToast("Daten an Google Sheet gesendet.");
       } catch (err) {
         statusEl.textContent = "Sheet-Sync Fehler";
@@ -1164,13 +1189,16 @@
 
       evaluated.forEach(p => {
         const statusClass = p.isTauglich ? "tauglich" : "nicht-tauglich";
+        const intervallLabel = p.alter !== null
+          ? `${p.intervall} J. (${p.alter} J.)`
+          : `${p.intervall}`;
         tbody.innerHTML += `
           <tr>
             <td>${escapeHtml(p.vorname)}</td>
             <td>${escapeHtml(p.nachname)}</td>
             <td class="${statusClass}">${escapeHtml(p.tauglichkeit)}</td>
             <td class="${statusClass}">${escapeHtml(p.begruendung)}</td>
-            <td>${escapeHtml(String(p.intervall))}</td>
+            <td>${escapeHtml(intervallLabel)}</td>
             <td>${escapeHtml(p.g263Str)}</td>
             <td>${escapeHtml(p.naechsterTerminStr)}</td>
             <td>${escapeHtml(p.fwdv7Str)}</td>
@@ -1318,6 +1346,19 @@
       });
     }
 
+    function updateAlterHinweis() {
+      const hinweisEl = document.getElementById("sAlterHinweis");
+      const val = document.getElementById("sGeburtsdatum").value.trim();
+      const bDate = parseGermanDate(val);
+      if (!bDate) {
+        hinweisEl.textContent = val ? "Format bitte TT.MM.JJJJ" : "";
+        return;
+      }
+      const alter = calculateAge(bDate, getTodayDate());
+      const intervall = alter >= 50 ? 1 : 3;
+      hinweisEl.textContent = `Alter: ${alter} Jahre → G26.3-Intervall: ${intervall} Jahr${intervall > 1 ? "e" : ""}`;
+    }
+
     function renderStammdatenDetail() {
       const titleEl = document.getElementById("stammSelectedTitle");
       const formEl = document.getElementById("stammDetailForm");
@@ -1329,6 +1370,7 @@
         document.getElementById("stammPersonId").value = "";
         titleEl.textContent = "Kein Geräteträger vorhanden";
         formEl.reset();
+        document.getElementById("sAlterHinweis").textContent = "";
         return;
       }
 
@@ -1336,11 +1378,13 @@
       const sd = normalizeStammdaten(person.stammdaten);
       document.getElementById("stammPersonId").value = person.id;
       titleEl.textContent = `${person.vorname} ${person.nachname}`;
+      document.getElementById("sGeburtsdatum").value = sd.geburtsdatum;
       document.getElementById("sDienstgrad").value = sd.dienstgrad;
       document.getElementById("sAgtNr").value = sd.agtNr;
       document.getElementById("sTelefon").value = sd.telefon;
       document.getElementById("sArbeitgeber").value = sd.arbeitgeber;
       document.getElementById("sNotiz").value = sd.notiz;
+      updateAlterHinweis();
     }
 
     function renderBackupInfo() {
@@ -1788,203 +1832,9 @@
       document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
       document.getElementById("btnResetForm").addEventListener("click", resetPersonForm);
       document.getElementById("stammSearch").addEventListener("input", renderStammdatenList);
+      document.getElementById("sGeburtsdatum").addEventListener("input", updateAlterHinweis);
 
       document.getElementById("planungBody").addEventListener("change", (e) => {
         if (e.target.matches("input[type='checkbox'][data-id]")) {
           const id = e.target.dataset.id;
-          const person = state.personen.find(p => p.id === id);
-          if (person) {
-            person.anwesend = Boolean(e.target.checked);
-            localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
-            renderAll();
-          }
-        }
-      });
-
-      document.getElementById("tauglichkeitBody").addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-action]");
-        if (!btn) return;
-        const id = btn.dataset.id;
-        if (btn.dataset.action === "edit") editPerson(id);
-        if (btn.dataset.action === "delete") deletePerson(id);
-      });
-
-      document.getElementById("personForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!ensureUnlocked("tauglichkeit")) return;
-
-        const editId = document.getElementById("editId").value;
-        const vorname = document.getElementById("fVorname").value.trim();
-        const nachname = document.getElementById("fNachname").value.trim();
-        const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
-        const g263 = document.getElementById("fG263").value.trim();
-        const fwdv7 = document.getElementById("fFwdv7").value.trim();
-        const strecke = document.getElementById("fStrecke").value.trim();
-        const uebung = document.getElementById("fUebung").value.trim();
-
-        const dateFields = [
-          ["G26.3", g263],
-          ["Unterweisung FwDV 7", fwdv7],
-          ["Atemschutzstrecke", strecke],
-          ["Einsatzübung / EINSATZ", uebung]
-        ];
-        for (const [label, val] of dateFields) {
-          if (val && !parseGermanDate(val)) {
-            showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
-            return;
-          }
-        }
-
-        if (editId) {
-          const idx = state.personen.findIndex(p => p.id === editId);
-          if (idx !== -1) {
-            state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
-            showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
-          }
-        } else {
-          const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-          state.personen.push({
-            id: newId,
-            vorname,
-            nachname,
-            intervall,
-            g263,
-            fwdv7,
-            strecke,
-            uebung,
-            anwesend: false,
-            stammdaten: normalizeStammdaten({})
-          });
-          state.selectedStammId = newId;
-          showToast(`${vorname} ${nachname} hinzugefügt.`);
-        }
-
-        saveState();
-        resetPersonForm();
-        renderAll();
-      });
-
-      document.getElementById("stammDetailForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!ensureUnlocked("stammdaten")) return;
-        const id = document.getElementById("stammPersonId").value;
-        const person = state.personen.find(p => p.id === id);
-        if (!person) return;
-
-        person.stammdaten = normalizeStammdaten({
-          dienstgrad: document.getElementById("sDienstgrad").value,
-          agtNr: document.getElementById("sAgtNr").value,
-          telefon: document.getElementById("sTelefon").value,
-          arbeitgeber: document.getElementById("sArbeitgeber").value,
-          notiz: document.getElementById("sNotiz").value
-        });
-
-        saveState();
-        renderStammdatenList();
-        showToast(`Stammdaten für ${person.vorname} ${person.nachname} gespeichert.`);
-      });
-
-      document.getElementById("btnDeleteStamm").addEventListener("click", () => {
-        const id = document.getElementById("stammPersonId").value;
-        if (id) deletePerson(id);
-      });
-
-      document.getElementById("csvFileInput").addEventListener("change", (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const rows = parseSemicolonCSV(String(e.target.result || ""));
-          if (rows.length < 2) {
-            showToast("CSV enthält keine Datenzeilen.");
-            return;
-          }
-          const existingByKey = new Map();
-          state.personen.forEach(p => existingByKey.set(makeNameKey(p.vorname, p.nachname), p));
-          const imported = [];
-          for (let i = 1; i < rows.length; i++) {
-            const cols = rows[i];
-            const vorname = String(cols[0] || "").trim();
-            const nachname = String(cols[1] || "").trim();
-            if (!vorname && !nachname) continue;
-            const prev = existingByKey.get(makeNameKey(vorname, nachname));
-            imported.push({
-              id: prev ? prev.id : ("imp_" + i + "_" + Date.now()),
-              vorname,
-              nachname,
-              intervall: Math.max(1, Number(cols[4]) || 3),
-              g263: String(cols[5] || "").trim(),
-              fwdv7: String(cols[7] || "").trim(),
-              strecke: String(cols[8] || "").trim(),
-              uebung: String(cols[9] || "").trim(),
-              anwesend: prev ? Boolean(prev.anwesend) : false,
-              stammdaten: normalizeStammdaten(prev?.stammdaten)
-            });
-          }
-          state.personen = imported;
-          if (!state.selectedStammId && state.personen[0]) state.selectedStammId = state.personen[0].id;
-          saveState();
-          renderAll();
-          showToast(`${imported.length} Personen aus CSV importiert.`);
-          event.target.value = "";
-        };
-        reader.readAsText(file, "UTF-8");
-      });
-
-      document.getElementById("btnDownloadJson").addEventListener("click", () => {
-        triggerJSONDownload({
-          exportedAt: new Date().toISOString(),
-          personen: state.personen,
-          stornoBackup: state.stornoBackup
-        }, "Komplettsicherung");
-        showToast("JSON-Komplettsicherung heruntergeladen.");
-      });
-
-      document.getElementById("jsonFileInput").addEventListener("change", (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          try {
-            const data = JSON.parse(String(e.target.result || "{}"));
-            if (!Array.isArray(data.personen)) throw new Error("Ungültiges JSON-Format");
-            state.personen = data.personen.map(p => ({ ...p, stammdaten: normalizeStammdaten(p.stammdaten) }));
-            state.stornoBackup = data.stornoBackup || null;
-            state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
-            saveState();
-            renderAll();
-            showToast("JSON-Sicherung wiederhergestellt.");
-          } catch (err) {
-            showToast("Fehler beim Wiederherstellen: " + err.message);
-          } finally {
-            event.target.value = "";
-          }
-        };
-        reader.readAsText(file, "UTF-8");
-      });
-
-      document.getElementById("btnLoadSamples").addEventListener("click", () => {
-        if (!ensureUnlocked("daten")) return;
-        if (!confirm("Aktuelle Daten durch 5 erfundene Beispielpersonen ersetzen?")) return;
-        state.personen = [
-          { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
-          { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
-          { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
-          { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
-          { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) }
-        ];
-        state.stornoBackup = null;
-        state.selectedStammId = state.personen[0].id;
-        saveState();
-        renderAll();
-        showToast("5 Beispielpersonen geladen.");
-      });
-    }
-
-    loadInitialState();
-    bindEvents();
-    renderAll();
-    loadFromGoogleSheet(false);
-  </script>
-</body>
-</html>
+          const person = state.personen.find(p =>
