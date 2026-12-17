@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <title>Übungsplanung &amp; Tauglichkeit – Atemschutz</title>
   <style>
     :root {
@@ -11,14 +12,58 @@
       --text: #1c2430;
       --muted: #5c6777;
       --line: #d8dee8;
+      --cell-border: #edf0f5;
+      --input-border: #b8c2d1;
       --primary: #b91c1c;
       --ok-bg: #b5e6a2;
       --ok-text: #14360a;
-      --bad-bg: #ff0000;
+      --bad-bg: #dc2626;
       --bad-text: #ffffff;
       --warn-bg: #fef3c7;
       --warn-text: #78350f;
       --soft-bg: #f8fafc;
+      --th-bg: #0f3d5e;
+      --th-overview: #1e3a5f;
+      --th-status: #162a45;
+      --badge-open-bg: #dcfce7;
+      --badge-open-line: #86efac;
+      --badge-open-text: #166534;
+      --active-item-bg: #fef2f2;
+      --pill-err-bg: #fee2e2;
+      --pill-err-text: #991b1b;
+      --pill-soon-bg: #fef3c7;
+      --pill-soon-text: #92400e;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+      --cell-border: #273549;
+      --input-border: #475569;
+      --primary: #ef4444;
+      --ok-bg: #14532d;
+      --ok-text: #dcfce7;
+      --bad-bg: #991b1b;
+      --bad-text: #fef2f2;
+      --warn-bg: #451a03;
+      --warn-text: #fde68a;
+      --soft-bg: #0f172a;
+      --th-bg: #172554;
+      --th-overview: #1e3a8a;
+      --th-status: #0f172a;
+      --badge-open-bg: #14532d;
+      --badge-open-line: #22c55e;
+      --badge-open-text: #bbf7d0;
+      --active-item-bg: #3b1518;
+      --pill-err-bg: #450a0a;
+      --pill-err-text: #fecaca;
+      --pill-soon-bg: #451a03;
+      --pill-soon-text: #fde68a;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; }
@@ -29,6 +74,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     header {
@@ -78,12 +124,11 @@
     }
 
     .lock-badge.unlocked {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
+      background: var(--badge-open-bg);
+      border-color: var(--badge-open-line);
+      color: var(--badge-open-text);
     }
 
-    /* Tabs sind im gesperrten Zustand komplett ausgeblendet */
     .tabs {
       display: none;
       gap: 8px;
@@ -96,7 +141,7 @@
 
     .tab-btn {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--card);
       color: var(--text);
       padding: 10px 15px;
       border-radius: 8px;
@@ -127,7 +172,7 @@
       border-radius: 12px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
     }
 
     .card h2 {
@@ -151,7 +196,7 @@
 
     button, .btn-like {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--card);
       color: var(--text);
       padding: 10px 14px;
       border-radius: 8px;
@@ -165,7 +210,7 @@
       gap: 6px;
     }
 
-    button:hover, .btn-like:hover { filter: brightness(0.97); }
+    button:hover, .btn-like:hover { filter: brightness(0.96); }
 
     .btn-primary {
       background: var(--primary);
@@ -197,14 +242,21 @@
     input[type="password"],
     textarea,
     select {
-      border: 1px solid #b8c2d1;
+      border: 1px solid var(--input-border);
       border-radius: 7px;
       padding: 8px 10px;
       font-size: 0.92rem;
       min-height: 38px;
-      background: #fff;
+      background: var(--soft-bg);
       color: var(--text);
       font-family: inherit;
+    }
+
+    .theme-select {
+      min-height: 34px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     textarea {
@@ -222,12 +274,12 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
-      background: #fff;
+      background: var(--card);
     }
 
     th, td {
       border-bottom: 1px solid var(--line);
-      border-right: 1px solid #edf0f5;
+      border-right: 1px solid var(--cell-border);
       padding: 8px 10px;
       text-align: left;
       white-space: nowrap;
@@ -236,7 +288,7 @@
     th:last-child, td:last-child { border-right: none; }
 
     th {
-      background: #0f3d5e;
+      background: var(--th-bg);
       color: #fff;
       font-weight: 600;
       position: sticky;
@@ -271,13 +323,14 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: #fee2e2;
-      color: #991b1b;
+      background: var(--pill-err-bg);
+      color: var(--pill-err-text);
+      margin: 2px 2px 2px 0;
     }
 
     .due-pill.soon {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--pill-soon-bg);
+      color: var(--pill-soon-text);
     }
 
     .check-big {
@@ -321,7 +374,7 @@
     }
 
     .member-item.active {
-      background: #fef2f2;
+      background: var(--active-item-bg);
       border-color: var(--primary);
       color: var(--primary);
     }
@@ -338,12 +391,12 @@
       min-width: 240px;
     }
 
-    .overview-table th { background: #1e3a5f; }
-    .status-table th { background: #162a45; }
+    .overview-table th { background: var(--th-overview); }
+    .status-table th { background: var(--th-status); }
 
     .status-warn td:last-child {
-      background: #fee2e2;
-      color: #991b1b;
+      background: var(--pill-err-bg);
+      color: var(--pill-err-text);
       font-weight: 700;
     }
 
@@ -370,11 +423,12 @@
       position: fixed;
       right: 16px;
       bottom: 16px;
-      background: #1c2430;
-      color: #fff;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--line);
       padding: 12px 16px;
       border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
       z-index: 50;
       max-width: 420px;
       font-size: 0.9rem;
@@ -386,7 +440,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -397,12 +451,14 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: #fff;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text);
       border-radius: 12px;
       padding: 20px;
       width: 100%;
       max-width: 360px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     .modal-box h3 {
@@ -420,6 +476,12 @@
       </div>
 
       <div class="header-right">
+        <select id="themeSelect" class="theme-select" aria-label="Farbmodus wählen">
+          <option value="auto">🌓 Design: Auto</option>
+          <option value="light">☀️ Design: Hell</option>
+          <option value="dark">🌙 Design: Dunkel</option>
+        </select>
+
         <span id="lockBadge" class="lock-badge">🔒 Privatbereich gesperrt</span>
         <button type="button" class="btn-sm" id="lockToggleBtn">Privatbereich / PIN</button>
 
@@ -736,10 +798,10 @@
 
     const STORAGE_KEYS = {
       PERSONEN: "ff_krugzell_personen_v1",
-      STORNO_BACKUP: "ff_krugzell_storno_v1"
+      STORNO_BACKUP: "ff_krugzell_storno_v1",
+      THEME_MODE: "ff_krugzell_theme_mode_v1"
     };
 
-    /* Eindeutige Rangfolge 1–7, damit niemand doppelt vergeben wird */
     const ROLLEN_PLAN = [
       { rang: 1, prioritaet: 1, funktion: "Angriffstruppführer", platz: 1 },
       { rang: 2, prioritaet: 1, funktion: "Angriffstruppmann", platz: 2 },
@@ -763,10 +825,31 @@
     let state = {
       personen: [],
       stornoBackup: null,
+      themeMode: "auto",
       unlocked: false,
       selectedStammId: null,
       pendingTabAfterUnlock: null
     };
+
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function resolveTheme(mode) {
+      if (mode === "dark" || mode === "light") return mode;
+      return systemDarkQuery.matches ? "dark" : "light";
+    }
+
+    function applyTheme(mode, persist) {
+      state.themeMode = ["auto", "light", "dark"].includes(mode) ? mode : "auto";
+      if (persist) {
+        localStorage.setItem(STORAGE_KEYS.THEME_MODE, state.themeMode);
+      }
+      const effective = resolveTheme(state.themeMode);
+      document.documentElement.setAttribute("data-theme", effective);
+      const selectEl = document.getElementById("themeSelect");
+      if (selectEl && selectEl.value !== state.themeMode) {
+        selectEl.value = state.themeMode;
+      }
+    }
 
     function openPinModal(targetTab) {
       state.pendingTabAfterUnlock = targetTab || null;
@@ -886,7 +969,6 @@
       const birthDate = parseGermanDate(sd.geburtsdatum);
       const alter = birthDate ? calculateAge(birthDate, today) : null;
 
-      /* Ab 50 Jahren automatisch jährliches G26.3-Intervall */
       const intervall = (alter !== null)
         ? (alter >= 50 ? 1 : 3)
         : (Number(rawPerson.intervall) || 3);
@@ -992,7 +1074,6 @@
         person.vorschlag = person.isTauglich ? funktion : `⚠ ${funktion} – nicht tauglich`;
       });
 
-      /* Eindeutige Zuordnung nach Rang 1–7 (keine Doppelvergabe) */
       const rangMap = new Map();
       anwesende.forEach(p => {
         if (!rangMap.has(p.rang)) rangMap.set(p.rang, p);
@@ -1112,6 +1193,9 @@
     }
 
     function loadInitialState() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
+      applyTheme(savedTheme || "auto", false);
+
       const savedPersonen = localStorage.getItem(STORAGE_KEYS.PERSONEN);
       const savedBackup = localStorage.getItem(STORAGE_KEYS.STORNO_BACKUP);
 
@@ -1227,7 +1311,7 @@
       const total = tauglichCount + nichtTauglichCount;
 
       if (total === 0) {
-        svg.innerHTML = `<circle cx="0" cy="0" r="95" fill="#e5e7eb"></circle>`;
+        svg.innerHTML = `<circle cx="0" cy="0" r="95" fill="#64748b"></circle>`;
         legend.textContent = "Keine Personen vorhanden.";
         return;
       }
@@ -1256,7 +1340,7 @@
         const x2 = radius * Math.sin(endAngle);
         const y2 = -radius * Math.cos(endAngle);
         const largeArc = fraction > 0.5 ? 1 : 0;
-        paths += `<path d="M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${slice.color}" stroke="#fff" stroke-width="2"></path>`;
+        paths += `<path d="M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${slice.color}" stroke="var(--card)" stroke-width="2"></path>`;
       });
 
       svg.innerHTML = paths;
@@ -1785,6 +1869,18 @@
     }
 
     function bindEvents() {
+      document.getElementById("themeSelect").addEventListener("change", (e) => {
+        applyTheme(e.target.value, true);
+      });
+
+      if (systemDarkQuery && typeof systemDarkQuery.addEventListener === "function") {
+        systemDarkQuery.addEventListener("change", () => {
+          if (state.themeMode === "auto") {
+            applyTheme("auto", false);
+          }
+        });
+      }
+
       document.getElementById("lockToggleBtn").addEventListener("click", () => {
         if (state.unlocked) {
           state.unlocked = false;
@@ -1837,4 +1933,212 @@
       document.getElementById("planungBody").addEventListener("change", (e) => {
         if (e.target.matches("input[type='checkbox'][data-id]")) {
           const id = e.target.dataset.id;
-          const person = state.personen.find(p =>
+          const person = state.personen.find(p => p.id === id);
+          if (person) {
+            person.anwesend = Boolean(e.target.checked);
+            localStorage.setItem(STORAGE_KEYS.PERSONEN, JSON.stringify(state.personen));
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById("tauglichkeitBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === "edit") editPerson(id);
+        if (btn.dataset.action === "delete") deletePerson(id);
+      });
+
+      document.getElementById("personForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("tauglichkeit")) return;
+
+        const editId = document.getElementById("editId").value;
+        const vorname = document.getElementById("fVorname").value.trim();
+        const nachname = document.getElementById("fNachname").value.trim();
+        const intervall = Math.max(1, Number(document.getElementById("fIntervall").value) || 3);
+        const g263 = document.getElementById("fG263").value.trim();
+        const fwdv7 = document.getElementById("fFwdv7").value.trim();
+        const strecke = document.getElementById("fStrecke").value.trim();
+        const uebung = document.getElementById("fUebung").value.trim();
+
+        const dateFields = [
+          ["G26.3", g263],
+          ["Unterweisung FwDV 7", fwdv7],
+          ["Atemschutzstrecke", strecke],
+          ["Einsatzübung / EINSATZ", uebung]
+        ];
+        for (const [label, val] of dateFields) {
+          if (val && !parseGermanDate(val)) {
+            showToast(`Ungültiges Datum bei „${label}“ (bitte TT.MM.JJJJ verwenden).`);
+            return;
+          }
+        }
+
+        if (editId) {
+          const idx = state.personen.findIndex(p => p.id === editId);
+          if (idx !== -1) {
+            state.personen[idx] = { ...state.personen[idx], vorname, nachname, intervall, g263, fwdv7, strecke, uebung };
+            showToast(`Eintrag für ${vorname} ${nachname} aktualisiert.`);
+          }
+        } else {
+          const newId = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          state.personen.push({
+            id: newId,
+            vorname,
+            nachname,
+            intervall,
+            g263,
+            fwdv7,
+            strecke,
+            uebung,
+            anwesend: false,
+            stammdaten: normalizeStammdaten({})
+          });
+          state.selectedStammId = newId;
+          showToast(`${vorname} ${nachname} hinzugefügt.`);
+        }
+
+        saveState();
+        resetPersonForm();
+        renderAll();
+      });
+
+      document.getElementById("stammDetailForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!ensureUnlocked("stammdaten")) return;
+        const id = document.getElementById("stammPersonId").value;
+        const person = state.personen.find(p => p.id === id);
+        if (!person) return;
+
+        const geburtsdatum = document.getElementById("sGeburtsdatum").value.trim();
+        if (geburtsdatum && !parseGermanDate(geburtsdatum)) {
+          showToast("Ungültiges Geburtsdatum (bitte TT.MM.JJJJ verwenden).");
+          return;
+        }
+
+        person.stammdaten = normalizeStammdaten({
+          geburtsdatum,
+          dienstgrad: document.getElementById("sDienstgrad").value,
+          agtNr: document.getElementById("sAgtNr").value,
+          telefon: document.getElementById("sTelefon").value,
+          arbeitgeber: document.getElementById("sArbeitgeber").value,
+          notiz: document.getElementById("sNotiz").value
+        });
+
+        const bDate = parseGermanDate(geburtsdatum);
+        if (bDate) {
+          const alter = calculateAge(bDate, getTodayDate());
+          person.intervall = alter >= 50 ? 1 : 3;
+        }
+
+        saveState();
+        renderAll();
+        showToast(`Daten für ${person.vorname} ${person.nachname} gespeichert.`);
+      });
+
+      document.getElementById("btnDeleteStamm").addEventListener("click", () => {
+        const id = document.getElementById("stammPersonId").value;
+        if (id) deletePerson(id);
+      });
+
+      document.getElementById("csvFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const rows = parseSemicolonCSV(String(e.target.result || ""));
+          if (rows.length < 2) {
+            showToast("CSV enthält keine Datenzeilen.");
+            return;
+          }
+          const existingByKey = new Map();
+          state.personen.forEach(p => existingByKey.set(makeNameKey(p.vorname, p.nachname), p));
+          const imported = [];
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const vorname = String(cols[0] || "").trim();
+            const nachname = String(cols[1] || "").trim();
+            if (!vorname && !nachname) continue;
+            const prev = existingByKey.get(makeNameKey(vorname, nachname));
+            imported.push({
+              id: prev ? prev.id : ("imp_" + i + "_" + Date.now()),
+              vorname,
+              nachname,
+              intervall: Math.max(1, Number(cols[4]) || 3),
+              g263: String(cols[5] || "").trim(),
+              fwdv7: String(cols[7] || "").trim(),
+              strecke: String(cols[8] || "").trim(),
+              uebung: String(cols[9] || "").trim(),
+              anwesend: prev ? Boolean(prev.anwesend) : false,
+              stammdaten: normalizeStammdaten(prev?.stammdaten)
+            });
+          }
+          state.personen = imported;
+          if (!state.selectedStammId && state.personen[0]) state.selectedStammId = state.personen[0].id;
+          saveState();
+          renderAll();
+          showToast(`${imported.length} Personen aus CSV importiert.`);
+          event.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnDownloadJson").addEventListener("click", () => {
+        triggerJSONDownload({
+          exportedAt: new Date().toISOString(),
+          personen: state.personen,
+          stornoBackup: state.stornoBackup
+        }, "Komplettsicherung");
+        showToast("JSON-Komplettsicherung heruntergeladen.");
+      });
+
+      document.getElementById("jsonFileInput").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(String(e.target.result || "{}"));
+            if (!Array.isArray(data.personen)) throw new Error("Ungültiges JSON-Format");
+            state.personen = data.personen.map(p => ({ ...p, stammdaten: normalizeStammdaten(p.stammdaten) }));
+            state.stornoBackup = data.stornoBackup || null;
+            state.selectedStammId = state.personen[0] ? state.personen[0].id : null;
+            saveState();
+            renderAll();
+            showToast("JSON-Sicherung wiederhergestellt.");
+          } catch (err) {
+            showToast("Fehler beim Wiederherstellen: " + err.message);
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      document.getElementById("btnLoadSamples").addEventListener("click", () => {
+        if (!ensureUnlocked("daten")) return;
+        if (!confirm("Aktuelle Daten durch 5 erfundene Beispielpersonen ersetzen?")) return;
+        state.personen = [
+          { id: "p1", vorname: "Lukas", nachname: "Huber", intervall: 3, g263: "15.05.2025", fwdv7: "10.10.2026", strecke: "20.06.2026", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p2", vorname: "Anna", nachname: "Bauer", intervall: 3, g263: "02.02.2026", fwdv7: "12.09.2026", strecke: "14.05.2026", uebung: "15.04.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p3", vorname: "Markus", nachname: "Weber", intervall: 1, g263: "01.03.2026", fwdv7: "05.08.2026", strecke: "11.07.2026", uebung: "05.08.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p4", vorname: "Clara", nachname: "Seidel", intervall: 3, g263: "01.01.2023", fwdv7: "01.09.2026", strecke: "01.08.2026", uebung: "01.09.2026", anwesend: false, stammdaten: normalizeStammdaten({}) },
+          { id: "p5", vorname: "Tobias", nachname: "Riedl", intervall: 3, g263: "10.04.2025", fwdv7: "10.10.2026", strecke: "01.02.2025", uebung: "10.10.2026", anwesend: false, stammdaten: normalizeStammdaten({}) }
+        ];
+        state.stornoBackup = null;
+        state.selectedStammId = state.personen[0].id;
+        saveState();
+        renderAll();
+        showToast("5 Beispielpersonen geladen.");
+      });
+    }
+
+    loadInitialState();
+    bindEvents();
+    renderAll();
+    loadFromGoogleSheet(false);
+  </script>
+</body>
+</html>
